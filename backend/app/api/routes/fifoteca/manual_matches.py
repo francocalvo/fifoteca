@@ -1,7 +1,7 @@
 """Fifoteca manual match request endpoints."""
 
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, status
 from sqlmodel import Session, or_, select
@@ -11,7 +11,6 @@ from app.models import (
     FifaTeam,
     FifotecaManualMatchRequest,
     FifotecaMatch,
-    FifotecaMatchPublic,
     FifotecaPlayer,
     ManualMatchCreateRequest,
     ManualMatchDeleteRequest,
@@ -137,7 +136,7 @@ async def create_manual_match_request(
     rating_difference = abs(my_team.overall_rating - opponent_team.overall_rating)
 
     # Create request
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     request = FifotecaManualMatchRequest(
         requester_id=player.id,
         responder_id=opponent.id,
@@ -231,7 +230,7 @@ async def create_edit_request(
         )
 
     # Create request
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     request = FifotecaManualMatchRequest(
         requester_id=player.id,
         responder_id=opponent_id,
@@ -333,7 +332,7 @@ async def create_delete_request(
     opponent_team = session.get(FifaTeam, match.player2_team_id if is_player1 else match.player1_team_id)
 
     # Create request
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     request = FifotecaManualMatchRequest(
         requester_id=player.id,
         responder_id=opponent_id,
@@ -382,7 +381,7 @@ def list_manual_match_requests(
 ) -> ManualMatchRequestsPublic:
     """List pending manual match requests for the current player."""
     player = get_player_by_user_id(session, current_user.id)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     # Get pending requests where player is requester or responder
     statement = select(FifotecaManualMatchRequest).where(
@@ -475,7 +474,7 @@ async def accept_manual_match_request(
         )
 
     # Check not expired
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if now > request.expires_at:
         request.status = ManualMatchRequestStatus.EXPIRED
         session.add(request)

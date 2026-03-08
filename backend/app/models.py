@@ -375,7 +375,7 @@ class FifotecaManualMatchRequest(SQLModel, table=True):
             "foreign_keys": "[FifotecaManualMatchRequest.responder_team_id]"
         }
     )
-    original_match: "FifotecaMatch | None" = Relationship(
+    original_match: FifotecaMatch | None = Relationship(
         sa_relationship_kwargs={
             "foreign_keys": "[FifotecaManualMatchRequest.original_match_id]"
         }
