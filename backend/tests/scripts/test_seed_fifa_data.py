@@ -4,12 +4,20 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session, delete, select
 
-from app.models import FifaLeague, FifaTeam
+from app.models import FifaEdition, FifaLeague, FifaTeam
 from app.scripts import seed_fifa_data
 
 
 @pytest.fixture
-def clean_fifa_db(db: Session) -> Generator[Session, None, None]:
+def fc26_edition(db: Session) -> FifaEdition:
+    """The migration-seeded FC 26 edition."""
+    edition = db.exec(select(FifaEdition).where(FifaEdition.code == "fc26")).first()
+    assert edition is not None, "fc26 edition missing — run the migrations"
+    return edition
+
+
+@pytest.fixture
+def clean_fifa_db(db: Session) -> Generator[Session]:
     """Clean up Fifoteca data before and after each test."""
     # Clean up before test
     db.exec(delete(FifaTeam))
@@ -114,11 +122,11 @@ def test_parse_csv_ratings_over_100(tmp_path: Path) -> None:
 
 
 def test_seed_fifa_data_creates_leagues(
-    clean_fifa_db: Session, sample_csv_file: Path
+    fc26_edition: FifaEdition, clean_fifa_db: Session, sample_csv_file: Path
 ) -> None:
     """Test that leagues are created correctly from CSV."""
     rows = seed_fifa_data.parse_csv(sample_csv_file)
-    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
 
     assert stats["leagues_created"] == 3
     assert stats["leagues_skipped"] == 0
@@ -138,14 +146,14 @@ def test_seed_fifa_data_creates_leagues(
 
 
 def test_seed_fifa_data_league_deduplication(
-    clean_fifa_db: Session, tmp_path: Path, duplicate_league_csv: str
+    fc26_edition: FifaEdition, clean_fifa_db: Session, tmp_path: Path, duplicate_league_csv: str
 ) -> None:
     """Test that duplicate league names are handled correctly."""
     csv_file = tmp_path / "duplicate_leagues.csv"
     csv_file.write_text(duplicate_league_csv)
 
     rows = seed_fifa_data.parse_csv(csv_file)
-    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
 
     # Should only create 2 unique leagues
     assert stats["leagues_created"] == 2
@@ -156,11 +164,11 @@ def test_seed_fifa_data_league_deduplication(
 
 
 def test_seed_fifa_data_creates_teams(
-    clean_fifa_db: Session, sample_csv_file: Path
+    fc26_edition: FifaEdition, clean_fifa_db: Session, sample_csv_file: Path
 ) -> None:
     """Test that teams are created correctly from CSV."""
     rows = seed_fifa_data.parse_csv(sample_csv_file)
-    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
 
     assert stats["teams_created"] == 6
     assert stats["teams_skipped"] == 0
@@ -180,11 +188,11 @@ def test_seed_fifa_data_creates_teams(
 
 
 def test_seed_fifa_data_team_league_linkage(
-    clean_fifa_db: Session, sample_csv_file: Path
+    fc26_edition: FifaEdition, clean_fifa_db: Session, sample_csv_file: Path
 ) -> None:
     """Test that teams are linked to correct leagues."""
     rows = seed_fifa_data.parse_csv(sample_csv_file)
-    seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
 
     # Get La Liga
     la_liga = clean_fifa_db.exec(
@@ -207,11 +215,11 @@ def test_seed_fifa_data_team_league_linkage(
 
 
 def test_seed_fifa_data_overall_rating_calculation(
-    clean_fifa_db: Session, sample_csv_file: Path
+    fc26_edition: FifaEdition, clean_fifa_db: Session, sample_csv_file: Path
 ) -> None:
     """Test that overall_rating is computed correctly (att + mid + def)."""
     rows = seed_fifa_data.parse_csv(sample_csv_file)
-    seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
 
     # Check Real Madrid: 90 + 88 + 85 = 263
     real_madrid = clean_fifa_db.exec(
@@ -236,13 +244,13 @@ def test_seed_fifa_data_overall_rating_calculation(
 
 
 def test_seed_fifa_data_idempotency(
-    clean_fifa_db: Session, sample_csv_file: Path
+    fc26_edition: FifaEdition, clean_fifa_db: Session, sample_csv_file: Path
 ) -> None:
     """Test that running import twice is safe (no duplicates)."""
     rows = seed_fifa_data.parse_csv(sample_csv_file)
 
     # First import
-    stats1 = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    stats1 = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
     assert stats1["leagues_created"] == 3
     assert stats1["leagues_skipped"] == 0
     assert stats1["teams_created"] == 6
@@ -255,7 +263,7 @@ def test_seed_fifa_data_idempotency(
     assert teams_after_first == 6
 
     # Second import (should skip everything)
-    stats2 = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    stats2 = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
     assert stats2["leagues_created"] == 0
     assert stats2["leagues_skipped"] == 3
     assert stats2["teams_created"] == 0
@@ -299,14 +307,14 @@ def test_parse_csv_lowercase_short_headers_missing_column(tmp_path: Path) -> Non
 
 
 def test_parse_csv_lowercase_short_headers_overall_rating(
-    clean_fifa_db: Session, tmp_path: Path
+    fc26_edition: FifaEdition, clean_fifa_db: Session, tmp_path: Path
 ) -> None:
     """Test overall_rating computed correctly from lowercase short-header CSV."""
     csv_file = tmp_path / "short_rating.csv"
     csv_file.write_text("team,league,att,mid,def\nTest Team,Test League,80,75,70\n")
 
     rows = seed_fifa_data.parse_csv(csv_file)
-    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
 
     assert stats["teams_created"] == 1
     team = clean_fifa_db.exec(
@@ -317,7 +325,7 @@ def test_parse_csv_lowercase_short_headers_overall_rating(
 
 
 def test_seed_fifa_data_team_deduplication_same_name_different_league(
-    clean_fifa_db: Session, tmp_path: Path
+    fc26_edition: FifaEdition, clean_fifa_db: Session, tmp_path: Path
 ) -> None:
     """Test that teams with same name in different leagues are both created."""
     csv_content = """Country,Team,League,Attack,Midfield,Defence
@@ -328,7 +336,7 @@ England,Athletic Club,Premier League,82,80,78
     csv_file.write_text(csv_content)
 
     rows = seed_fifa_data.parse_csv(csv_file)
-    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows)
+    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
 
     # Both teams should be created (different leagues)
     assert stats["teams_created"] == 2

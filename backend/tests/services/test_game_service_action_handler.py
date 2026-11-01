@@ -23,6 +23,7 @@ from app.services.game_service import (
     NotYourTurnError,
 )
 from app.services.spin_service import SpinService
+from tests.utils.fifoteca import get_edition_id
 
 
 # Type assertion helper
@@ -35,7 +36,7 @@ def assert_not_none(value, message="Value cannot be None"):
 @pytest.fixture
 def league(db: Session) -> FifaLeague:
     """Create a test league."""
-    league = FifaLeague(name="Test Premier AH", country="England")
+    league = FifaLeague(edition_id=get_edition_id(db), name="Test Premier AH", country="England")
     db.add(league)
     db.commit()
     db.refresh(league)
@@ -45,7 +46,7 @@ def league(db: Session) -> FifaLeague:
 @pytest.fixture
 def league2(db: Session) -> FifaLeague:
     """Create a second test league."""
-    league = FifaLeague(name="Test La Liga AH", country="Spain")
+    league = FifaLeague(edition_id=get_edition_id(db), name="Test La Liga AH", country="Spain")
     db.add(league)
     db.commit()
     db.refresh(league)
@@ -55,7 +56,7 @@ def league2(db: Session) -> FifaLeague:
 @pytest.fixture
 def team1(db: Session, league: FifaLeague) -> FifaTeam:
     """Create a test team."""
-    team = FifaTeam(
+    team = FifaTeam(edition_id=league.edition_id,
         name="Arsenal",
         league_id=league.id,
         attack_rating=85,
@@ -72,7 +73,7 @@ def team1(db: Session, league: FifaLeague) -> FifaTeam:
 @pytest.fixture
 def team2(db: Session, league: FifaLeague) -> FifaTeam:
     """Create a second test team."""
-    team = FifaTeam(
+    team = FifaTeam(edition_id=league.edition_id,
         name="Chelsea",
         league_id=league.id,
         attack_rating=84,
@@ -134,7 +135,7 @@ def active_room(
 ) -> FifotecaRoom:
     """Create an active room in SPINNING_LEAGUES status."""
     now = datetime.now(UTC)
-    room = FifotecaRoom(
+    room = FifotecaRoom(edition_id=get_edition_id(db),
         code="ABC123",
         status=RoomStatus.SPINNING_LEAGUES,
         player1_id=player.id,
@@ -668,7 +669,7 @@ class TestRatingComparisonAndSpecialSpins:
     ):
         """S09.AC1: Rating difference calculated correctly (sum-based)."""
         # Create teams with different ratings
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team High",
             league_id=league.id,
             attack_rating=90,
@@ -676,7 +677,7 @@ class TestRatingComparisonAndSpecialSpins:
             defense_rating=90,
             overall_rating=270,  # sum-based
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team Low",
             league_id=league.id,
             attack_rating=80,
@@ -739,7 +740,7 @@ class TestRatingComparisonAndSpecialSpins:
     ):
         """S09.AC2: Protection awarded at diff >= 5."""
         # Create teams with diff = 10
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team High",
             league_id=league.id,
             attack_rating=90,
@@ -747,7 +748,7 @@ class TestRatingComparisonAndSpecialSpins:
             defense_rating=90,
             overall_rating=270,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team Low",
             league_id=league.id,
             attack_rating=80,
@@ -807,7 +808,7 @@ class TestRatingComparisonAndSpecialSpins:
     ):
         """S09.AC3: Parity spin offered at diff >= 30."""
         # Create teams with diff = 30
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team High",
             league_id=league.id,
             attack_rating=90,
@@ -815,7 +816,7 @@ class TestRatingComparisonAndSpecialSpins:
             defense_rating=90,
             overall_rating=270,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team Low",
             league_id=league.id,
             attack_rating=80,
@@ -906,7 +907,7 @@ class TestRatingComparisonAndSpecialSpins:
     ):
         """S09.AC7: use_parity_spin is valid in RATING_REVIEW phase."""
         # Create teams
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team High",
             league_id=league.id,
             attack_rating=90,
@@ -914,7 +915,7 @@ class TestRatingComparisonAndSpecialSpins:
             defense_rating=90,
             overall_rating=270,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team Low",
             league_id=league.id,
             attack_rating=70,
@@ -924,7 +925,7 @@ class TestRatingComparisonAndSpecialSpins:
         )
         # Create parity candidates in other league
         for rating in [65, 70, 75]:
-            team = FifaTeam(
+            team = FifaTeam(edition_id=get_edition_id(db),
                 name=f"Parity Candidate {rating}",
                 league_id=league2.id,
                 attack_rating=rating,
@@ -985,7 +986,7 @@ class TestRatingComparisonAndSpecialSpins:
     ):
         """S09.AC7: Both ready_to_play required to advance to MATCH_IN_PROGRESS."""
         # Create teams
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team1",
             league_id=league.id,
             attack_rating=80,
@@ -993,7 +994,7 @@ class TestRatingComparisonAndSpecialSpins:
             defense_rating=80,
             overall_rating=240,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team2",
             league_id=league.id,
             attack_rating=80,
@@ -1065,7 +1066,7 @@ class TestMatchCreation:
     ):
         """S10.AC1: Both-ready creates one FifotecaMatch with correct fields."""
         # Create teams with different ratings for protection testing
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team1",
             league_id=league.id,
             attack_rating=80,
@@ -1073,7 +1074,7 @@ class TestMatchCreation:
             defense_rating=80,
             overall_rating=240,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team2",
             league_id=league.id,
             attack_rating=85,
@@ -1171,7 +1172,7 @@ class TestMatchCreation:
     ):
         """S10.AC2: Response from second ready_to_play contains match_id and MATCH_IN_PROGRESS."""
         # Create teams
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team1",
             league_id=league.id,
             attack_rating=80,
@@ -1179,7 +1180,7 @@ class TestMatchCreation:
             defense_rating=80,
             overall_rating=240,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team2",
             league_id=league.id,
             attack_rating=80,
@@ -1244,7 +1245,7 @@ class TestMatchCreation:
     ):
         """S10.AC3: Repeated ready transition does not create duplicate matches."""
         # Create teams
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team1",
             league_id=league.id,
             attack_rating=80,
@@ -1252,7 +1253,7 @@ class TestMatchCreation:
             defense_rating=80,
             overall_rating=240,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team2",
             league_id=league.id,
             attack_rating=80,
@@ -1344,7 +1345,7 @@ class TestMatchCreation:
     ):
         """S10.AC4: Protection not awarded when rating diff < 5."""
         # Create teams with small rating difference
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Team1",
             league_id=league.id,
             attack_rating=80,
@@ -1352,7 +1353,7 @@ class TestMatchCreation:
             defense_rating=80,
             overall_rating=240,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Team2",
             league_id=league.id,
             attack_rating=82,
@@ -1461,7 +1462,7 @@ class TestResetRoomForNewRound:
         db.add(p2_state)
 
         # Create match for round 1
-        match = FifotecaMatch(
+        match = FifotecaMatch(edition_id=get_edition_id(db),
             room_id=active_room.id,
             round_number=1,
             player1_id=active_room.player1_id,
@@ -1548,7 +1549,7 @@ class TestResetRoomForNewRound:
         db.add(p2_state)
 
         # Player 2 wins match
-        match = FifotecaMatch(
+        match = FifotecaMatch(edition_id=get_edition_id(db),
             room_id=active_room.id,
             round_number=1,
             player1_id=active_room.player1_id,
@@ -1610,7 +1611,7 @@ class TestResetRoomForNewRound:
         db.add(p2_state)
 
         # Draw match
-        match = FifotecaMatch(
+        match = FifotecaMatch(edition_id=get_edition_id(db),
             room_id=active_room.id,
             round_number=1,
             player1_id=active_room.player1_id,
@@ -1684,7 +1685,7 @@ class TestResetRoomForNewRound:
         db.add(p2_state)
 
         # Create match
-        match = FifotecaMatch(
+        match = FifotecaMatch(edition_id=get_edition_id(db),
             room_id=active_room.id,
             round_number=1,
             player1_id=active_room.player1_id,
@@ -1736,7 +1737,7 @@ class TestProtectionThresholdBoundary:
         league: FifaLeague,
     ) -> None:
         """Rating diff == 5 must NOT award protection (rule: diff > 5)."""
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Boundary High",
             league_id=league.id,
             attack_rating=90,
@@ -1744,7 +1745,7 @@ class TestProtectionThresholdBoundary:
             defense_rating=90,
             overall_rating=245,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Boundary Low",
             league_id=league.id,
             attack_rating=80,
@@ -1799,7 +1800,7 @@ class TestProtectionThresholdBoundary:
         league: FifaLeague,
     ) -> None:
         """Rating diff == 6 must award protection to the weaker player."""
-        team1 = FifaTeam(
+        team1 = FifaTeam(edition_id=league.edition_id,
             name="Boundary Six High",
             league_id=league.id,
             attack_rating=91,
@@ -1807,7 +1808,7 @@ class TestProtectionThresholdBoundary:
             defense_rating=91,
             overall_rating=246,
         )
-        team2 = FifaTeam(
+        team2 = FifaTeam(edition_id=league.edition_id,
             name="Boundary Six Low",
             league_id=league.id,
             attack_rating=80,

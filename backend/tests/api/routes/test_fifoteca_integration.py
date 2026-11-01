@@ -31,6 +31,7 @@ from app.models import (
     RoomStatus,
     User,
 )
+from tests.utils.fifoteca import get_edition_id
 
 # =============================================================================
 # Helper Functions
@@ -76,7 +77,7 @@ def create_league_with_teams(
     rating_step: int = 1,
 ) -> tuple[FifaLeague, list[FifaTeam]]:
     """Create a league with multiple teams for spinning."""
-    league = FifaLeague(name=name, country="Test Country")
+    league = FifaLeague(edition_id=get_edition_id(db), name=name, country="Test Country")
     db.add(league)
     db.commit()
     db.refresh(league)
@@ -84,7 +85,7 @@ def create_league_with_teams(
     teams = []
     for i in range(team_count):
         r = base_rating + i * rating_step
-        team = FifaTeam(
+        team = FifaTeam(edition_id=league.edition_id,
             name=f"{name} Team {i + 1}",
             league_id=league.id,
             attack_rating=r,
@@ -149,7 +150,7 @@ def setup_room_in_spinning(
     p2: FifotecaPlayer,
 ) -> FifotecaRoom:
     """Create a room in SPINNING_LEAGUES with both players and initial states."""
-    room = FifotecaRoom(
+    room = FifotecaRoom(edition_id=get_edition_id(db),
         code=f"R{_uid()[:5]}",
         status=RoomStatus.SPINNING_LEAGUES,
         player1_id=p1.id,
@@ -345,7 +346,7 @@ class TestFullGameFlow:
         )
 
         # Pre-set room in MATCH_IN_PROGRESS
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"SC{_uid()[:4]}",
             status=RoomStatus.MATCH_IN_PROGRESS,
             player1_id=p1.id,
@@ -359,7 +360,7 @@ class TestFullGameFlow:
         db.commit()
         db.refresh(room)
 
-        match = FifotecaMatch(
+        match = FifotecaMatch(edition_id=get_edition_id(db),
             room_id=room.id,
             round_number=1,
             player1_id=p1.id,
@@ -424,7 +425,7 @@ class TestRoomLifecycle:
         u2, p2 = create_test_user(db, f"lc2_{tid}@test.com", "LC P2")
         league, teams = create_league_with_teams(db, f"LC_L_{tid}", 3, 80)
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"LC{tid[:4]}",
             status=RoomStatus.COMPLETED,
             player1_id=p1.id,
@@ -454,7 +455,7 @@ class TestRoomLifecycle:
         db.commit()
 
         db.add(
-            FifotecaMatch(
+            FifotecaMatch(edition_id=get_edition_id(db),
                 room_id=room.id,
                 player1_id=p1.id,
                 player2_id=p2.id,
@@ -574,7 +575,7 @@ class TestReconnection:
         u2, p2 = create_test_user(db, f"rc2_{tid}@test.com", "Opponent")
         league, teams = create_league_with_teams(db, f"RC_L_{tid}", 3, 80)
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"RC{tid[:4]}",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=p1.id,
@@ -667,7 +668,7 @@ class TestParticipantRejoin:
         tid = _uid()
         u1, p1 = create_test_user(db, f"sj_{tid}@test.com", "Self Joiner")
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"SJ{tid[:4]}",
             status=RoomStatus.WAITING,
             player1_id=p1.id,
@@ -702,7 +703,7 @@ class TestThirdUserJoinRejected:
         _u2, p2 = create_test_user(db, f"tj2_{tid}@test.com", "Second Player")
         u3, _p3 = create_test_user(db, f"tj3_{tid}@test.com", "Third Wheel")
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"TJ{tid[:4]}",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=p1.id,
@@ -738,7 +739,7 @@ class TestExpiredRoomRejection:
         tid = _uid()
         u1, p1 = create_test_user(db, f"exp_{tid}@test.com", "Expired User")
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"EX{tid[:4]}",
             status=RoomStatus.WAITING,
             player1_id=p1.id,
@@ -765,7 +766,7 @@ class TestExpiredRoomRejection:
         u1, p1 = create_test_user(db, f"expj1_{tid}@test.com", "Creator")
         u2, p2 = create_test_user(db, f"expj2_{tid}@test.com", "Joiner")
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"EJ{tid[:4]}",
             status=RoomStatus.WAITING,
             player1_id=p1.id,
@@ -790,7 +791,7 @@ class TestExpiredRoomRejection:
         tid = _uid()
         u1, p1 = create_test_user(db, f"expws_{tid}@test.com", "WS Exp User")
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"EW{tid[:4]}",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=p1.id,
@@ -818,12 +819,12 @@ class TestSpecialSpinFlow:
         u1, p1 = create_test_user(db, f"ss1_{tid}@test.com", "SS P1")
         u2, p2 = create_test_user(db, f"ss2_{tid}@test.com", "SS P2")
 
-        league = FifaLeague(name=f"SS_L_{tid}", country="Test")
+        league = FifaLeague(edition_id=get_edition_id(db), name=f"SS_L_{tid}", country="Test")
         db.add(league)
         db.commit()
         db.refresh(league)
 
-        weak_team = FifaTeam(
+        weak_team = FifaTeam(edition_id=league.edition_id,
             name=f"Weak_{tid}",
             league_id=league.id,
             attack_rating=60,
@@ -831,7 +832,7 @@ class TestSpecialSpinFlow:
             defense_rating=60,
             overall_rating=180,
         )
-        strong_team = FifaTeam(
+        strong_team = FifaTeam(edition_id=league.edition_id,
             name=f"Strong_{tid}",
             league_id=league.id,
             attack_rating=85,
@@ -845,7 +846,7 @@ class TestSpecialSpinFlow:
         db.refresh(strong_team)
 
         # Room in SPINNING_TEAMS, P1's turn, P1 has superspin
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"SS{tid[:4]}",
             status=RoomStatus.SPINNING_TEAMS,
             player1_id=p1.id,
@@ -920,12 +921,12 @@ class TestSpecialSpinFlow:
         u1, p1 = create_test_user(db, f"ps1_{tid}@test.com", "PS P1")
         u2, p2 = create_test_user(db, f"ps2_{tid}@test.com", "PS P2")
 
-        league = FifaLeague(name=f"PS_L_{tid}", country="Test")
+        league = FifaLeague(edition_id=get_edition_id(db), name=f"PS_L_{tid}", country="Test")
         db.add(league)
         db.commit()
         db.refresh(league)
 
-        weak_team = FifaTeam(
+        weak_team = FifaTeam(edition_id=league.edition_id,
             name=f"PSWeak_{tid}",
             league_id=league.id,
             attack_rating=60,
@@ -933,7 +934,7 @@ class TestSpecialSpinFlow:
             defense_rating=60,
             overall_rating=180,
         )
-        strong_team = FifaTeam(
+        strong_team = FifaTeam(edition_id=league.edition_id,
             name=f"PSStrong_{tid}",
             league_id=league.id,
             attack_rating=80,
@@ -941,7 +942,7 @@ class TestSpecialSpinFlow:
             defense_rating=80,
             overall_rating=240,
         )
-        near_team = FifaTeam(
+        near_team = FifaTeam(edition_id=league.edition_id,
             name=f"PSNear_{tid}",
             league_id=league.id,
             attack_rating=76,
@@ -955,7 +956,7 @@ class TestSpecialSpinFlow:
         db.refresh(strong_team)
         db.refresh(near_team)
 
-        room = FifotecaRoom(
+        room = FifotecaRoom(edition_id=get_edition_id(db),
             code=f"PS{tid[:4]}",
             status=RoomStatus.RATING_REVIEW,
             player1_id=p1.id,

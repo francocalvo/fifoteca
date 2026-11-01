@@ -5,7 +5,7 @@ from sqlmodel import Session, create_engine, select
 
 from app import crud
 from app.core.config import settings
-from app.models import User, UserCreate
+from app.models import FifaTeam, User, UserCreate
 
 logger = logging.getLogger(__name__)
 
@@ -56,13 +56,26 @@ def init_db(session: Session) -> None:
                 ),
             )
 
-    # Seed FIFA data from bundled CSV (idempotent — skips existing records)
+    # Seed FIFA data from the bundled CSV — always edition-scoped, and only
+    # when FC 26 has no teams yet (PLAN C6/F6). Never raises on a populated
+    # database, and never touches another edition.
     from app.scripts.seed_fifa_data import parse_csv, seed_fifa_data
+    from app.services.edition_service import get_edition_by_code
 
     csv_path = Path(__file__).resolve().parent.parent.parent / "data" / "fifa_teams.csv"
-    if csv_path.exists():
+    fc26 = get_edition_by_code(session, "fc26")
+    if fc26 is None:
+        logger.warning("Edition fc26 missing — skipping FIFA seed")
+    elif session.exec(
+        select(FifaTeam.id).where(FifaTeam.edition_id == fc26.id).limit(1)
+    ).first():
+        # FC 26 reference data already present; never touch it at startup.
+        pass
+    elif not csv_path.exists():
+        logger.warning("FIFA CSV not found at %s — skipping seed", csv_path)
+    else:
         rows = parse_csv(csv_path)
-        stats = seed_fifa_data(session, rows)
+        stats = seed_fifa_data(session, rows, edition=fc26)
         created = stats["leagues_created"] + stats["teams_created"]
         if created > 0:
             logger.info(
@@ -70,5 +83,3 @@ def init_db(session: Session) -> None:
                 stats["leagues_created"],
                 stats["teams_created"],
             )
-    else:
-        logger.warning("FIFA CSV not found at %s — skipping seed", csv_path)

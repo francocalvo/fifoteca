@@ -17,12 +17,13 @@ from app.models import (
     User,
 )
 from app.services.spin_service import SpecialSpinError, SpinService
+from tests.utils.fifoteca import get_edition_id
 
 
 @pytest.fixture
 def league(db: Session) -> FifaLeague:
     """Create a test league."""
-    league = FifaLeague(name="Test Premier SS", country="England")
+    league = FifaLeague(edition_id=get_edition_id(db), name="Test Premier SS", country="England")
     db.add(league)
     db.commit()
     db.refresh(league)
@@ -32,7 +33,7 @@ def league(db: Session) -> FifaLeague:
 @pytest.fixture
 def league2(db: Session) -> FifaLeague:
     """Create a second test league."""
-    league = FifaLeague(name="Test La Liga SS", country="Spain")
+    league = FifaLeague(edition_id=get_edition_id(db), name="Test La Liga SS", country="Spain")
     db.add(league)
     db.commit()
     db.refresh(league)
@@ -42,7 +43,7 @@ def league2(db: Session) -> FifaLeague:
 @pytest.fixture
 def team1(db: Session, league: FifaLeague) -> FifaTeam:
     """Create a test team."""
-    team = FifaTeam(
+    team = FifaTeam(edition_id=league.edition_id,
         name="Arsenal",
         league_id=league.id,
         attack_rating=85,
@@ -59,7 +60,7 @@ def team1(db: Session, league: FifaLeague) -> FifaTeam:
 @pytest.fixture
 def team2(db: Session, league: FifaLeague) -> FifaTeam:
     """Create a second test team."""
-    team = FifaTeam(
+    team = FifaTeam(edition_id=league.edition_id,
         name="Chelsea",
         league_id=league.id,
         attack_rating=84,
@@ -118,7 +119,7 @@ def player2(db: Session) -> FifotecaPlayer:
 @pytest.fixture
 def room(db: Session, player: FifotecaPlayer) -> FifotecaRoom:
     """Create a test room in spinning leagues phase."""
-    room = FifotecaRoom(
+    room = FifotecaRoom(edition_id=get_edition_id(db),
         code="ABC123",
         status=RoomStatus.SPINNING_LEAGUES,
         player1_id=player.id,
@@ -554,7 +555,7 @@ def test_superspin_selects_team_within_rating_range(
     # Create teams with ratings 85, 90, 95, 100
     teams = []
     for rating in [85, 90, 95, 100]:
-        team = FifaTeam(
+        team = FifaTeam(edition_id=league.edition_id,
             name=f"Team {rating}",
             league_id=league.id,
             attack_rating=rating,
@@ -588,7 +589,7 @@ def test_superspin_rejects_when_no_teams_in_range(
     # Create teams with ratings 50, 55 (outside ±5 of 100)
     teams = []
     for rating in [50, 55]:
-        team = FifaTeam(
+        team = FifaTeam(edition_id=league.edition_id,
             name=f"Team {rating}",
             league_id=league.id,
             attack_rating=rating,
@@ -636,7 +637,7 @@ def test_parity_spin_uses_same_league_first(
 
     # Create teams in same league within range
     for rating in [70, 75, 80]:
-        team = FifaTeam(
+        team = FifaTeam(edition_id=league.edition_id,
             name=f"Same League Team {rating}",
             league_id=league.id,
             attack_rating=rating,
@@ -648,7 +649,7 @@ def test_parity_spin_uses_same_league_first(
 
     # Create teams in other league within range
     for rating in [70, 75, 80]:
-        team = FifaTeam(
+        team = FifaTeam(edition_id=get_edition_id(db),
             name=f"Other League Team {rating}",
             league_id=league2.id,
             attack_rating=rating,
@@ -682,7 +683,7 @@ def test_parity_spin_falls_back_to_all_leagues(
     db.commit()
 
     # Create teams in same league OUTSIDE range
-    team_outside = FifaTeam(
+    team_outside = FifaTeam(edition_id=league.edition_id,
         name="Same League Team Outside Range",
         league_id=league.id,
         attack_rating=10,
@@ -694,7 +695,7 @@ def test_parity_spin_falls_back_to_all_leagues(
 
     # Create teams in other league WITHIN range
     for rating in [70, 75, 80]:
-        team = FifaTeam(
+        team = FifaTeam(edition_id=get_edition_id(db),
             name=f"Other League Team {rating}",
             league_id=league2.id,
             attack_rating=rating,
@@ -728,7 +729,7 @@ def test_parity_spin_rejects_when_no_teams_in_range(
     db.commit()
 
     # Create teams with ratings way outside the range
-    team = FifaTeam(
+    team = FifaTeam(edition_id=league.edition_id,
         name="Team Outside Range",
         league_id=league.id,
         attack_rating=10,

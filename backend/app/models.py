@@ -1,10 +1,10 @@
 import uuid
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from enum import Enum
 from typing import Optional
 
 from pydantic import EmailStr
-from sqlalchemy import JSON, DateTime
+from sqlalchemy import JSON, DateTime, Index, UniqueConstraint, text
 from sqlalchemy import Column as SAColumn
 from sqlmodel import Field, Relationship, SQLModel
 
@@ -152,11 +152,71 @@ class ItemsPublic(SQLModel):
 # ============================================================================
 
 
+# FIFA Edition (one row per game release; exactly one is_current)
+class FifaEdition(SQLModel, table=True):
+    __table_args__ = (
+        Index(
+            "uq_fifaedition_one_current",
+            "is_current",
+            unique=True,
+            postgresql_where=text("is_current"),
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    code: str = Field(unique=True, index=True, max_length=16)  # "fc26" | "fc27"
+    name: str = Field(max_length=64)  # "EA Sports FC 27"
+    season_year: int
+    is_current: bool = Field(
+        default=False, sa_column_kwargs={"server_default": text("false")}
+    )
+    released_at: date | None = None
+    sort_order: int = Field(default=0, sa_column_kwargs={"server_default": "0"})
+    # Provenance, populated by the ingest.
+    source: str = Field(
+        default="manual", max_length=16, sa_column_kwargs={"server_default": "manual"}
+    )
+    source_version_id: int | None = None
+    source_scraped_at: datetime | None = Field(
+        default=None, sa_type=DateTime(timezone=True)  # type: ignore
+    )
+    created_at: datetime | None = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+
+
 # FIFA Reference Data
 class FifaLeague(SQLModel, table=True):
+    # (edition_id, name, country) — not (edition_id, name): an edition may hold
+    # both Belgian and Saudi "Pro League" (PLAN F2/RV5).
+    __table_args__ = (
+        UniqueConstraint(
+            "edition_id",
+            "name",
+            "country",
+            name="uq_fifaleague_edition_name_country",
+        ),
+        Index(
+            "uq_fifaleague_edition_sofifa",
+            "edition_id",
+            "sofifa_league_id",
+            unique=True,
+            postgresql_where=text("sofifa_league_id IS NOT NULL"),
+        ),
+    )
+
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
-    name: str = Field(unique=True)
+    edition_id: uuid.UUID = Field(
+        foreign_key="fifaedition.id", ondelete="RESTRICT", index=True
+    )
+    name: str
     country: str
+    sofifa_league_id: int | None = None
+    tier: int = Field(default=1, sa_column_kwargs={"server_default": "1"})
+    is_spin_eligible: bool = Field(
+        default=True, sa_column_kwargs={"server_default": text("true")}
+    )
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore
@@ -164,23 +224,48 @@ class FifaLeague(SQLModel, table=True):
 
     # Relationships
     teams: list["FifaTeam"] = Relationship(back_populates="league")
+    edition: FifaEdition | None = Relationship()
 
 
 class FifaTeam(SQLModel, table=True):
+    __table_args__ = (
+        UniqueConstraint(
+            "edition_id",
+            "league_id",
+            "name",
+            name="uq_fifateam_edition_league_name",
+        ),
+        Index(
+            "uq_fifateam_edition_sofifa",
+            "edition_id",
+            "sofifa_team_id",
+            unique=True,
+            postgresql_where=text("sofifa_team_id IS NOT NULL"),
+        ),
+    )
+
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    # Denormalized from league on purpose: superspin/parity filter teams by
+    # edition directly (spin_service.py) without a join.
+    edition_id: uuid.UUID = Field(
+        foreign_key="fifaedition.id", ondelete="RESTRICT", index=True
+    )
     name: str
     league_id: uuid.UUID = Field(foreign_key="fifaleague.id", ondelete="CASCADE")
     attack_rating: int
     midfield_rating: int
     defense_rating: int
     overall_rating: int  # Stored column, computed at insert as att + mid + def
+    sofifa_team_id: int | None = None  # upsert key across re-scrapes
+    ea_overall: int | None = None  # sofifa `oa` — display + validation only (F1)
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore
     )
 
-    # Relationship
+    # Relationships
     league: FifaLeague | None = Relationship(back_populates="teams")
+    edition: FifaEdition | None = Relationship()
 
 
 # Fifoteca Player Profile
@@ -204,6 +289,9 @@ class FifotecaPlayer(SQLModel, table=True):
 # Fifoteca Room
 class FifotecaRoom(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    edition_id: uuid.UUID = Field(
+        foreign_key="fifaedition.id", ondelete="RESTRICT", index=True
+    )
     code: str = Field(unique=True, index=True, max_length=6)
     ruleset: str = Field(default="homebrew")
     status: str = Field(default=RoomStatus.WAITING)
@@ -226,6 +314,7 @@ class FifotecaRoom(SQLModel, table=True):
     )
 
     # Relationships
+    edition: FifaEdition | None = Relationship()
     player1: FifotecaPlayer | None = Relationship(
         sa_relationship_kwargs={"foreign_keys": "[FifotecaRoom.player1_id]"}
     )
@@ -276,6 +365,9 @@ class FifotecaPlayerState(SQLModel, table=True):
 # Match Record
 class FifotecaMatch(SQLModel, table=True):
     id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    edition_id: uuid.UUID = Field(
+        foreign_key="fifaedition.id", ondelete="RESTRICT", index=True
+    )
     room_id: uuid.UUID | None = Field(default=None, foreign_key="fifotecaroom.id")
     round_number: int
     player1_id: uuid.UUID = Field(foreign_key="fifotecaplayer.id")
@@ -298,6 +390,7 @@ class FifotecaMatch(SQLModel, table=True):
     )
 
     # Relationships
+    edition: FifaEdition | None = Relationship()
     room: FifotecaRoom | None = Relationship()
     player1: FifotecaPlayer | None = Relationship(
         sa_relationship_kwargs={"foreign_keys": "[FifotecaMatch.player1_id]"}
@@ -395,20 +488,33 @@ class FifotecaManualMatchRequest(SQLModel, table=True):
 # ============================================================================
 
 
+class FifaEditionPublic(SQLModel):
+    id: uuid.UUID
+    code: str
+    name: str
+    season_year: int
+    is_current: bool
+
+
 class FifaLeaguePublic(SQLModel):
     id: uuid.UUID
+    edition_id: uuid.UUID
     name: str
     country: str
+    tier: int
+    is_spin_eligible: bool
 
 
 class FifaTeamPublic(SQLModel):
     id: uuid.UUID
+    edition_id: uuid.UUID
     name: str
     league_id: uuid.UUID
     attack_rating: int
     midfield_rating: int
     defense_rating: int
     overall_rating: int
+    ea_overall: int | None = None
 
 
 class FifotecaPlayerPublic(SQLModel):

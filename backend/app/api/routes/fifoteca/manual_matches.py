@@ -498,9 +498,21 @@ async def accept_manual_match_request(
     message = ""
 
     if request.request_type == ManualMatchRequestType.CREATE:
+        requester_team = (
+            session.get(FifaTeam, request.requester_team_id)
+            if request.requester_team_id is not None
+            else None
+        )
+        if requester_team is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Manual match request has no valid team",
+            )
+
         # Create the match
         match = FifotecaMatch(
             room_id=None,  # Manual matches have no room
+            edition_id=requester_team.edition_id,
             round_number=1,
             player1_id=request.requester_id,
             player2_id=request.responder_id,

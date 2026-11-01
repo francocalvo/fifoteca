@@ -314,6 +314,7 @@ class GameService:
         # Create match (protection_awarded_to_id is set at confirmation time)
         match = FifotecaMatch(
             room_id=room.id,
+            edition_id=room.edition_id,
             round_number=room.round_number,
             player1_id=room.player1_id,
             player2_id=room.player2_id,  # type: ignore[arg-type]

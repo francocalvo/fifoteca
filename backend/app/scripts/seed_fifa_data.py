@@ -1,13 +1,13 @@
 import csv
 import logging
 import sys
-import uuid
 from pathlib import Path
+from typing import Any
 
 from sqlmodel import Session, select
 
 from app.core.db import engine
-from app.models import FifaLeague, FifaTeam
+from app.models import FifaEdition, FifaLeague, FifaTeam
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -29,9 +29,25 @@ HEADER_ALIASES: dict[str, str] = {
     # Optional columns
     "country": "country",
     "Country": "country",
+    # Optional sofifa / ingest columns (PLAN E5)
+    "EA_Overall": "ea_overall",
+    "ea_overall": "ea_overall",
+    "Players": "players",
+    "SofifaTeamId": "sofifa_team_id",
+    "sofifa_team_id": "sofifa_team_id",
+    "SofifaLeagueId": "sofifa_league_id",
+    "sofifa_league_id": "sofifa_league_id",
+    "Edition": "edition",
+    "edition": "edition",
+    "VersionId": "version_id",
+    "version_id": "version_id",
+    "ScrapedAt": "scraped_at",
+    "scraped_at": "scraped_at",
 }
 
 REQUIRED_CANONICAL = {"team", "league", "attack", "midfield", "defense"}
+
+OPTIONAL_INT_COLUMNS = ("ea_overall", "players", "sofifa_team_id", "sofifa_league_id")
 
 
 def _normalize_headers(fieldnames: list[str]) -> dict[str, str]:
@@ -56,7 +72,20 @@ def _normalize_headers(fieldnames: list[str]) -> dict[str, str]:
     return mapping
 
 
-def parse_csv(csv_path: Path) -> list[dict]:
+def _optional_int(value: str | None) -> int | None:
+    """Parse an optional integer CSV cell, tolerating blanks."""
+    if value is None:
+        return None
+    stripped = value.strip()
+    if not stripped:
+        return None
+    try:
+        return int(stripped)
+    except ValueError as exc:
+        raise ValueError(f"Expected an integer, got {stripped!r}") from exc
+
+
+def parse_csv(csv_path: Path) -> list[dict[str, Any]]:
     """
     Parse CSV file and validate structure.
 
@@ -64,8 +93,8 @@ def parse_csv(csv_path: Path) -> list[dict]:
     - Short lowercase: team,league,att,mid,def
     - Title-case long: Team,League,Attack,Midfield,Defence
 
-    An optional 'Country' or 'country' column is used when present;
-    otherwise the league name is used as the country fallback.
+    Optional ``Country``/``country`` and sofifa columns (``EA_Overall``,
+    ``SofifaTeamId``, ``SofifaLeagueId``, ...) are used when present.
 
     Args:
         csv_path: Path to CSV file
@@ -100,7 +129,7 @@ def parse_csv(csv_path: Path) -> list[dict]:
         defense_col = canonical_to_raw["defense"]
         country_col = canonical_to_raw.get("country")
 
-        rows = []
+        rows: list[dict[str, Any]] = []
         for row_num, row in enumerate(reader, start=2):
             try:
                 att = int(row[attack_col])
@@ -120,105 +149,170 @@ def parse_csv(csv_path: Path) -> list[dict]:
                     else league_name
                 )
 
-                rows.append(
-                    {
-                        "team_name": row[team_col].strip(),
-                        "league_name": league_name,
-                        "country": country,
-                        "attack_rating": att,
-                        "midfield_rating": mid,
-                        "defense_rating": defense,
-                    }
+                parsed: dict[str, Any] = {
+                    "team_name": row[team_col].strip(),
+                    "league_name": league_name,
+                    "country": country,
+                    "attack_rating": att,
+                    "midfield_rating": mid,
+                    "defense_rating": defense,
+                }
+
+                for column in OPTIONAL_INT_COLUMNS:
+                    raw_col = canonical_to_raw.get(column)
+                    parsed[column] = (
+                        _optional_int(row.get(raw_col)) if raw_col else None
+                    )
+
+                parsed["version_id"] = (
+                    _optional_int(row.get(canonical_to_raw["version_id"]))
+                    if "version_id" in canonical_to_raw
+                    else None
                 )
+                parsed["scraped_at"] = (
+                    row.get(canonical_to_raw["scraped_at"])
+                    if "scraped_at" in canonical_to_raw
+                    else None
+                )
+
+                rows.append(parsed)
             except ValueError as e:
                 raise ValueError(f"Row {row_num}: {e}")
 
     return rows
 
 
-def seed_fifa_data(session: Session, rows: list[dict]) -> dict[str, int]:
+def seed_fifa_data(
+    session: Session,
+    rows: list[dict[str, Any]],
+    *,
+    edition: FifaEdition,
+) -> dict[str, int]:
     """
-    Seed FifaLeague and FifaTeam data from parsed CSV rows.
+    Seed FifaLeague and FifaTeam data from parsed CSV rows, scoped to an edition.
+
+    Every lookup is scoped to ``edition`` (PLAN C6/F6): the same league name can
+    legitimately exist in two editions, and the startup seed must never touch
+    another edition's reference data.
+
+    League identity within the edition is ``sofifa_league_id`` when present,
+    otherwise ``(name, country)`` — never ``name`` alone (PLAN F2).
 
     Args:
         session: SQLAlchemy session
         rows: List of parsed row dictionaries
+        edition: The edition all inserted rows belong to
 
     Returns:
         Dictionary with counters:
             leagues_created, leagues_skipped, teams_created, teams_skipped
     """
-    # Preload existing leagues
-    existing_leagues = session.exec(select(FifaLeague)).all()
-    league_map: dict[str, FifaLeague] = {
-        league.name: league for league in existing_leagues
+    # Preload leagues for this edition only.
+    existing_leagues = session.exec(
+        select(FifaLeague).where(FifaLeague.edition_id == edition.id)
+    ).all()
+    league_by_sofifa: dict[int, FifaLeague] = {
+        league.sofifa_league_id: league
+        for league in existing_leagues
+        if league.sofifa_league_id is not None
+    }
+    league_by_name_country: dict[tuple[str, str], FifaLeague] = {
+        (league.name, league.country): league for league in existing_leagues
     }
 
     leagues_created = 0
     leagues_skipped = 0
 
-    # Create missing leagues (collect country from first row per league)
-    league_country: dict[str, str] = {}
-    for row in rows:
-        if row["league_name"] not in league_country:
-            league_country[row["league_name"]] = row["country"]
+    def resolve_league(row: dict[str, Any]) -> FifaLeague | None:
+        sofifa_league_id = row.get("sofifa_league_id")
+        if sofifa_league_id is not None:
+            found = league_by_sofifa.get(sofifa_league_id)
+            if found is not None:
+                return found
+        return league_by_name_country.get((row["league_name"], row["country"]))
 
-    for league_name, country in league_country.items():
-        if league_name in league_map:
+    # Create missing leagues (first row per league wins the country).
+    seen_leagues: set[tuple[str, str]] = set()
+    for row in rows:
+        key = (row["league_name"], row["country"])
+        if key in seen_leagues:
+            continue
+        seen_leagues.add(key)
+
+        if resolve_league(row) is not None:
             leagues_skipped += 1
             continue
 
-        league = FifaLeague(name=league_name, country=country)
+        league = FifaLeague(
+            name=row["league_name"],
+            country=row["country"],
+            edition_id=edition.id,
+            sofifa_league_id=row.get("sofifa_league_id"),
+        )
         session.add(league)
         leagues_created += 1
+        if league.sofifa_league_id is not None:
+            league_by_sofifa[league.sofifa_league_id] = league
+        league_by_name_country[key] = league
 
-    # Flush to get IDs for newly created leagues
+    # Flush so newly created leagues have ids for team keys.
     session.flush()
 
-    # Reload league map with new leagues
-    existing_leagues = session.exec(select(FifaLeague)).all()
-    league_map = {league.name: league for league in existing_leagues}
-
-    # Preload existing teams
-    existing_teams = session.exec(select(FifaTeam)).all()
-    # Use (team_name, league_id) as deduplication key
-    team_map: dict[tuple[str, uuid.UUID], FifaTeam] = {
-        (t.name, t.league_id): t for t in existing_teams
+    # Preload teams for this edition only.
+    existing_teams = session.exec(
+        select(FifaTeam).where(FifaTeam.edition_id == edition.id)
+    ).all()
+    team_by_sofifa: dict[int, FifaTeam] = {
+        team.sofifa_team_id: team
+        for team in existing_teams
+        if team.sofifa_team_id is not None
+    }
+    team_by_league_name: dict[tuple[Any, str], FifaTeam] = {
+        (team.league_id, team.name): team for team in existing_teams
     }
 
     teams_created = 0
     teams_skipped = 0
 
-    # Create missing teams
     for row in rows:
         team_name = row["team_name"]
-        league_name = row["league_name"]
+        team_league = resolve_league(row)
+        if team_league is None:
+            raise ValueError(
+                f"League not found in edition {edition.code}: {row['league_name']}"
+            )
 
-        league = league_map.get(league_name)
-        if not league:
-            raise ValueError(f"League not found: {league_name}")
+        sofifa_team_id = row.get("sofifa_team_id")
+        existing_team = (
+            team_by_sofifa.get(sofifa_team_id) if sofifa_team_id is not None else None
+        )
+        if existing_team is None:
+            existing_team = team_by_league_name.get((team_league.id, team_name))
 
-        # Check if team already exists in this league
-        team_key = (team_name, league.id)
-        if team_key in team_map:
+        if existing_team is not None:
             teams_skipped += 1
             continue
 
-        # Compute overall rating
         overall_rating = (
             row["attack_rating"] + row["midfield_rating"] + row["defense_rating"]
         )
 
         team = FifaTeam(
             name=team_name,
-            league_id=league.id,
+            league_id=team_league.id,
+            edition_id=edition.id,
             attack_rating=row["attack_rating"],
             midfield_rating=row["midfield_rating"],
             defense_rating=row["defense_rating"],
             overall_rating=overall_rating,
+            sofifa_team_id=sofifa_team_id,
+            ea_overall=row.get("ea_overall"),
         )
         session.add(team)
         teams_created += 1
+        if team.sofifa_team_id is not None:
+            team_by_sofifa[team.sofifa_team_id] = team
+        team_by_league_name[(team_league.id, team_name)] = team
 
     session.commit()
 
@@ -244,7 +338,13 @@ def main() -> None:
 
     logger.info("Seeding database...")
     with Session(engine) as session:
-        stats = seed_fifa_data(session, rows)
+        edition = session.exec(
+            select(FifaEdition).where(FifaEdition.code == "fc26")
+        ).first()
+        if edition is None:
+            logger.error("Edition fc26 not found — run the migrations first")
+            sys.exit(1)
+        stats = seed_fifa_data(session, rows, edition=edition)
 
     logger.info("Seeding complete!")
     logger.info(

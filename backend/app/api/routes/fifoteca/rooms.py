@@ -15,6 +15,7 @@ from app.models import (
     FifotecaRoomWithStatesPublic,
     RoomStatus,
 )
+from app.services.edition_service import resolve_current_edition
 from app.services.game_service import GameService
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
@@ -95,6 +96,7 @@ def create_room(
         code=code,
         ruleset=ruleset,
         status=RoomStatus.WAITING,
+        edition_id=resolve_current_edition(session).id,
         player1_id=player.id,
         expires_at=datetime.now(UTC) + timedelta(minutes=60),
     )
