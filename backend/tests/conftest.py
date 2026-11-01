@@ -1,5 +1,5 @@
-from collections.abc import Generator
 import uuid
+from collections.abc import Generator
 
 import pytest
 from fastapi.testclient import TestClient
@@ -25,7 +25,7 @@ from tests.utils.utils import get_superuser_token_headers
 
 
 @pytest.fixture(scope="function", autouse=True)
-def db() -> Generator[Session, None, None]:
+def db() -> Generator[Session]:
     with Session(engine) as session:
         # Always init_db to ensure superuser exists
         init_db(session)
@@ -78,7 +78,7 @@ def edition_id(db: Session) -> uuid.UUID:
 
 
 @pytest.fixture(scope="function")
-def client() -> Generator[TestClient, None, None]:
+def client() -> Generator[TestClient]:
     with TestClient(app) as c:
         yield c
 

@@ -187,6 +187,7 @@ def seed_fifa_data(
     rows: list[dict[str, Any]],
     *,
     edition: FifaEdition,
+    pool: object | None = None,
 ) -> dict[str, int]:
     """
     Seed FifaLeague and FifaTeam data from parsed CSV rows, scoped to an edition.
@@ -195,22 +196,37 @@ def seed_fifa_data(
     legitimately exist in two editions, and the startup seed must never touch
     another edition's reference data.
 
-    League identity within the edition is ``sofifa_league_id`` when present,
-    otherwise ``(name, country)`` — never ``name`` alone (PLAN F2).
+    League identity depends on ``pool``:
+
+    - ``pool is None`` (the FC 26 / ``init_db`` path): leagues are keyed by
+      **name only**, exactly like the pre-edition seed. The first row for a name
+      wins its country, so the two real ``Pro League`` entries (Belgium and
+      Saudi Arabia) collapse into a single league. That is what production has
+      today — 12 leagues / 273 teams — and FC 26 history must keep resolving
+      against it (PLAN F2).
+    - ``pool`` given (the FC 27+ ingest path): identity is ``sofifa_league_id``
+      when present, otherwise ``(name, country)``. This keeps the Belgian and
+      Saudi ``Pro League`` distinct (PLAN F2/D7).
 
     Args:
         session: SQLAlchemy session
         rows: List of parsed row dictionaries
         edition: The edition all inserted rows belong to
+        pool: The ingest pool; ``None`` selects the name-only FC 26 behaviour
 
     Returns:
         Dictionary with counters:
             leagues_created, leagues_skipped, teams_created, teams_skipped
     """
+    pool_mode = pool is not None
+
     # Preload leagues for this edition only.
     existing_leagues = session.exec(
         select(FifaLeague).where(FifaLeague.edition_id == edition.id)
     ).all()
+    league_by_name: dict[str, FifaLeague] = {
+        league.name: league for league in existing_leagues
+    }
     league_by_sofifa: dict[int, FifaLeague] = {
         league.sofifa_league_id: league
         for league in existing_leagues
@@ -223,7 +239,18 @@ def seed_fifa_data(
     leagues_created = 0
     leagues_skipped = 0
 
+    def league_key(row: dict[str, Any]) -> object:
+        """Identity used to dedupe rows into a single league."""
+        if not pool_mode:
+            return row["league_name"]
+        sofifa_league_id = row.get("sofifa_league_id")
+        if sofifa_league_id is not None:
+            return ("sofifa", sofifa_league_id)
+        return ("name_country", row["league_name"], row["country"])
+
     def resolve_league(row: dict[str, Any]) -> FifaLeague | None:
+        if not pool_mode:
+            return league_by_name.get(row["league_name"])
         sofifa_league_id = row.get("sofifa_league_id")
         if sofifa_league_id is not None:
             found = league_by_sofifa.get(sofifa_league_id)
@@ -231,14 +258,20 @@ def seed_fifa_data(
                 return found
         return league_by_name_country.get((row["league_name"], row["country"]))
 
-    # Create missing leagues (first row per league wins the country).
-    seen_leagues: set[tuple[str, str]] = set()
-    for row in rows:
-        key = (row["league_name"], row["country"])
-        if key in seen_leagues:
-            continue
-        seen_leagues.add(key)
+    def register_league(league: FifaLeague) -> None:
+        """Make a league (new or loaded) resolvable for the rest of the run."""
+        league_by_name[league.name] = league
+        league_by_name_country[(league.name, league.country)] = league
+        if league.sofifa_league_id is not None:
+            league_by_sofifa[league.sofifa_league_id] = league
 
+    # Create missing leagues. One row per distinct league identity; the first
+    # row for that identity supplies the country ("first row wins").
+    league_rows: dict[object, dict[str, Any]] = {}
+    for row in rows:
+        league_rows.setdefault(league_key(row), row)
+
+    for row in league_rows.values():
         if resolve_league(row) is not None:
             leagues_skipped += 1
             continue
@@ -250,10 +283,8 @@ def seed_fifa_data(
             sofifa_league_id=row.get("sofifa_league_id"),
         )
         session.add(league)
+        register_league(league)
         leagues_created += 1
-        if league.sofifa_league_id is not None:
-            league_by_sofifa[league.sofifa_league_id] = league
-        league_by_name_country[key] = league
 
     # Flush so newly created leagues have ids for team keys.
     session.flush()
