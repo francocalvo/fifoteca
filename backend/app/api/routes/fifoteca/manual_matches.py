@@ -3,7 +3,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlmodel import Session, or_, select
 
 from app.api.deps import CurrentUser, SessionDep
@@ -21,6 +21,7 @@ from app.models import (
     ManualMatchRequestType,
     Message,
 )
+from app.services.edition_service import require_same_edition, resolve_edition
 from app.ws.global_manager import global_manager
 
 router = APIRouter(prefix="/manual-matches", tags=["manual-matches"])
@@ -110,10 +111,25 @@ async def create_manual_match_request(
     data: ManualMatchCreateRequest,
     current_user: CurrentUser,
     session: SessionDep,
+    edition_id: uuid.UUID | None = Query(
+        default=None,
+        description="FIFA edition the match should be recorded under.",
+    ),
+    edition_code: str | None = Query(
+        default=None,
+        description="FIFA edition code (e.g. 'fc26'). Ignored when edition_id "
+        "is given.",
+    ),
 ) -> ManualMatchRequestPublic:
     """Create a manual match request.
 
     Creates a request that must be accepted by the opponent.
+
+    Both teams must belong to the same FIFA edition; a cross-edition pairing
+    (FC 26 team vs FC 27 team) is rejected with 400. When an edition is
+    explicitly selected (``edition_id`` / ``edition_code``) both teams must
+    also belong to that edition; when omitted the edition is derived from
+    the teams themselves, which lets players record matches for past editions.
     """
     player = get_player_by_user_id(session, current_user.id)
 
@@ -132,6 +148,24 @@ async def create_manual_match_request(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid team(s)"
         )
+
+    # Cross-edition guard: both teams must come from the same edition.
+    team_edition_id = require_same_edition(session, my_team, opponent_team)
+
+    # Optional explicit edition selection: validate both teams belong to it.
+    if edition_id is not None or edition_code is not None:
+        selected_edition = resolve_edition(
+            session, edition_id=edition_id, edition_code=edition_code
+        )
+        if team_edition_id != selected_edition.id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Both teams must belong to the selected FIFA edition "
+                    f"'{selected_edition.code}', but '{my_team.name}' and "
+                    f"'{opponent_team.name}' belong to a different edition."
+                ),
+            )
 
     # Calculate rating difference
     rating_difference = abs(my_team.overall_rating - opponent_team.overall_rating)
@@ -176,7 +210,9 @@ async def create_manual_match_request(
                 "requester_score": data.my_score,
                 "responder_score": data.opponent_score,
                 "rating_difference": rating_difference,
-                "played_at": request.played_at.isoformat() if request.played_at else None,
+                "played_at": request.played_at.isoformat()
+                if request.played_at
+                else None,
                 "expires_at": request.expires_at.isoformat(),
             },
         },
@@ -257,9 +293,7 @@ async def create_edit_request(
     # Build response
     players_map = {player.id: player, opponent_id: opponent}
     matches_map = {match.id: match}
-    result = build_request_public(
-        request, players_map, {}, matches_map, player.id
-    )
+    result = build_request_public(request, players_map, {}, matches_map, player.id)
 
     # Notify opponent
     await global_manager.send_to_user(
@@ -331,8 +365,12 @@ async def create_delete_request(
         )
 
     # Get team names for notification
-    my_team = session.get(FifaTeam, match.player1_team_id if is_player1 else match.player2_team_id)
-    opponent_team = session.get(FifaTeam, match.player2_team_id if is_player1 else match.player1_team_id)
+    my_team = session.get(
+        FifaTeam, match.player1_team_id if is_player1 else match.player2_team_id
+    )
+    opponent_team = session.get(
+        FifaTeam, match.player2_team_id if is_player1 else match.player1_team_id
+    )
 
     # Create request
     now = datetime.now(UTC)
@@ -353,9 +391,7 @@ async def create_delete_request(
     # Build response
     players_map = {player.id: player, opponent_id: opponent}
     matches_map = {match.id: match}
-    result = build_request_public(
-        request, players_map, {}, matches_map, player.id
-    )
+    result = build_request_public(request, players_map, {}, matches_map, player.id)
 
     # Notify opponent
     await global_manager.send_to_user(
@@ -503,21 +539,31 @@ async def accept_manual_match_request(
             if request.requester_team_id is not None
             else None
         )
-        if requester_team is None:
+        responder_team = (
+            session.get(FifaTeam, request.responder_team_id)
+            if request.responder_team_id is not None
+            else None
+        )
+        if requester_team is None or responder_team is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Manual match request has no valid team",
             )
 
+        # Cross-edition guard: the request may have been created before the
+        # edition dimension existed (or by another client), so re-validate
+        # the pair before the match row is written.
+        match_edition_id = require_same_edition(session, requester_team, responder_team)
+
         # Create the match
         match = FifotecaMatch(
             room_id=None,  # Manual matches have no room
-            edition_id=requester_team.edition_id,
+            edition_id=match_edition_id,
             round_number=1,
             player1_id=request.requester_id,
             player2_id=request.responder_id,
-            player1_team_id=request.requester_team_id,
-            player2_team_id=request.responder_team_id,
+            player1_team_id=requester_team.id,
+            player2_team_id=responder_team.id,
             player1_score=request.requester_score,
             player2_score=request.responder_score,
             rating_difference=request.rating_difference or 0,

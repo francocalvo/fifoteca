@@ -178,7 +178,8 @@ class FifaEdition(SQLModel, table=True):
     )
     source_version_id: int | None = None
     source_scraped_at: datetime | None = Field(
-        default=None, sa_type=DateTime(timezone=True)  # type: ignore
+        default=None,
+        sa_type=DateTime(timezone=True),  # type: ignore
     )
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
@@ -348,8 +349,12 @@ class FifotecaPlayerState(SQLModel, table=True):
     superspin_used: bool = Field(default=False)
     has_parity_spin: bool = Field(default=False)  # Granted during rating review
     parity_spin_used: bool = Field(default=False)
-    used_league_ids: list[str] = Field(default_factory=list, sa_column=SAColumn(JSON, default=[]))
-    used_team_ids: list[str] = Field(default_factory=list, sa_column=SAColumn(JSON, default=[]))
+    used_league_ids: list[str] = Field(
+        default_factory=list, sa_column=SAColumn(JSON, default=[])
+    )
+    used_team_ids: list[str] = Field(
+        default_factory=list, sa_column=SAColumn(JSON, default=[])
+    )
     created_at: datetime | None = Field(
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore
@@ -425,12 +430,8 @@ class FifotecaManualMatchRequest(SQLModel, table=True):
     status: str = Field(default=ManualMatchRequestStatus.PENDING)
 
     # For CREATE: new match data
-    requester_team_id: uuid.UUID | None = Field(
-        default=None, foreign_key="fifateam.id"
-    )
-    responder_team_id: uuid.UUID | None = Field(
-        default=None, foreign_key="fifateam.id"
-    )
+    requester_team_id: uuid.UUID | None = Field(default=None, foreign_key="fifateam.id")
+    responder_team_id: uuid.UUID | None = Field(default=None, foreign_key="fifateam.id")
     requester_score: int | None = None
     responder_score: int | None = None
     rating_difference: int | None = None
@@ -446,7 +447,8 @@ class FifotecaManualMatchRequest(SQLModel, table=True):
 
     # When the match was played (for CREATE requests)
     played_at: datetime | None = Field(
-        default=None, sa_type=DateTime(timezone=True)  # type: ignore
+        default=None,
+        sa_type=DateTime(timezone=True),  # type: ignore
     )
 
     created_at: datetime | None = Field(
@@ -547,6 +549,9 @@ class FifotecaPlayerStatePublic(SQLModel):
 
 class FifotecaRoomWithStatesPublic(SQLModel):
     id: uuid.UUID
+    edition_id: uuid.UUID
+    edition_code: str | None = None
+    edition_name: str | None = None
     code: str
     ruleset: str
     status: str
@@ -563,6 +568,9 @@ class FifotecaRoomWithStatesPublic(SQLModel):
 
 class FifotecaRoomPublic(SQLModel):
     id: uuid.UUID
+    edition_id: uuid.UUID
+    edition_code: str | None = None
+    edition_name: str | None = None
     code: str
     ruleset: str
     status: str
@@ -629,6 +637,10 @@ class FifotecaMatchHistoryPublic(SQLModel):
     round_number: int
     rating_difference: int
     confirmed: bool
+    # Edition the match was played under (design §6). Nullable for legacy rows.
+    edition_id: uuid.UUID | None = None
+    edition_code: str | None = None
+    edition_name: str | None = None
     # Perspective-aware fields (from current player's viewpoint)
     opponent_id: uuid.UUID
     opponent_display_name: str

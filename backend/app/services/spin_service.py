@@ -7,7 +7,7 @@ and phase transitions for the turn-based spin game.
 import random
 import uuid
 
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.models import (
     FifaLeague,
@@ -29,6 +29,21 @@ class SpecialSpinError(Exception):
 
 class SpinService:
     """Service for Fifoteca spin and lock logic."""
+
+    @staticmethod
+    def _room_edition_id(
+        session: Session, player_state: FifotecaPlayerState
+    ) -> uuid.UUID:
+        """Return the edition id of the room this player state belongs to.
+
+        Every reference-data scan in SpinService is scoped to this id so a
+        room pinned to one edition can never spin another edition's data
+        (design §6).
+        """
+        room = session.get(FifotecaRoom, player_state.room_id)
+        if room is None:
+            raise ValueError("Room not found for player state")
+        return room.edition_id
 
     @staticmethod
     def _get_round_used_ids(
@@ -81,8 +96,12 @@ class SpinService:
         if player_state.league_spins_remaining <= 0:
             raise ValueError("No league spins remaining")
 
-        # Get all leagues
-        statement = select(FifaLeague)
+        # Get leagues of the room's edition only (never another edition's)
+        edition_id = SpinService._room_edition_id(session, player_state)
+        statement = select(FifaLeague).where(
+            FifaLeague.edition_id == edition_id,
+            col(FifaLeague.is_spin_eligible).is_(True),
+        )
         leagues = list(session.exec(statement).all())
 
         # Exclude leagues already used in this round (by either player)
@@ -166,9 +185,13 @@ class SpinService:
         if not player_state.current_league_id:
             raise ValueError("No league selected")
 
-        # Get teams from current league
+        # Get teams from current league. Already scoped by the league FK
+        # (a league belongs to exactly one edition); the edition predicate is
+        # defense-in-depth so a stale/cross-edition league id cannot leak.
+        edition_id = SpinService._room_edition_id(session, player_state)
         statement = select(FifaTeam).where(
-            FifaTeam.league_id == player_state.current_league_id
+            FifaTeam.league_id == player_state.current_league_id,
+            FifaTeam.edition_id == edition_id,
         )
         teams = list(session.exec(statement).all())
 
@@ -365,10 +388,13 @@ class SpinService:
                 "Cannot execute superspin: opponent rating unavailable"
             )
 
-        # Find teams where overall_rating is within ±5 of opponent_rating
+        # Find teams where overall_rating is within ±5 of opponent_rating,
+        # restricted to the room's edition.
+        edition_id = SpinService._room_edition_id(session, player_state)
         statement = select(FifaTeam).where(
+            FifaTeam.edition_id == edition_id,
             (FifaTeam.overall_rating >= opponent_rating - 5)
-            & (FifaTeam.overall_rating <= opponent_rating + 5)
+            & (FifaTeam.overall_rating <= opponent_rating + 5),
         )
         candidates = list(session.exec(statement).all())
 
@@ -443,12 +469,16 @@ class SpinService:
         was_fallback = False
         selected_team = None
 
-        # First, try same league
+        edition_id = SpinService._room_edition_id(session, player_state)
+
+        # First, try same league (already edition-scoped via the league FK;
+        # edition predicate kept for defense-in-depth)
         if player_state.current_league_id:
             statement = select(FifaTeam).where(
+                FifaTeam.edition_id == edition_id,
                 (FifaTeam.league_id == player_state.current_league_id)
                 & (FifaTeam.overall_rating >= opponent_rating - 29)
-                & (FifaTeam.overall_rating <= opponent_rating + 29)
+                & (FifaTeam.overall_rating <= opponent_rating + 29),
             )
             same_league_candidates = list(session.exec(statement).all())
 
@@ -463,11 +493,13 @@ class SpinService:
                 selected_team = random.choice(same_league_candidates)
                 was_fallback = False
 
-        # Fallback to all leagues if no same-league candidate
+        # Fallback to all leagues (of the room's edition) if no same-league
+        # candidate exists
         if selected_team is None:
             statement = select(FifaTeam).where(
+                FifaTeam.edition_id == edition_id,
                 (FifaTeam.overall_rating >= opponent_rating - 29)
-                & (FifaTeam.overall_rating <= opponent_rating + 29)
+                & (FifaTeam.overall_rating <= opponent_rating + 29),
             )
             all_candidates = list(session.exec(statement).all())
 

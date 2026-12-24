@@ -11,6 +11,7 @@ from fastapi import HTTPException, status
 from sqlmodel import Session, and_, select
 
 from app.models import (
+    FifaEdition,
     FifaLeague,
     FifaTeam,
     FifotecaMatch,
@@ -20,6 +21,7 @@ from app.models import (
     PlayerSpinPhase,
     RoomStatus,
 )
+from app.services.edition_service import require_same_edition
 
 
 def check_room_expiry(room: FifotecaRoom, session: Session) -> None:
@@ -76,6 +78,42 @@ class InvalidActionError(GameActionError):
 
 class GameService:
     """Service for Fifoteca game state management."""
+
+    @staticmethod
+    def _assert_same_room_edition(
+        session: Session,
+        room: FifotecaRoom,
+        p1_team: FifaTeam,
+        p2_team: FifaTeam,
+    ) -> uuid.UUID:
+        """Ensure both teams belong to the room's edition.
+
+        Args:
+            session: Database session.
+            room: The room the teams were spun in.
+            p1_team: Player 1's team.
+            p2_team: Player 2's team.
+
+        Returns:
+            The shared edition id (always ``room.edition_id``).
+
+        Raises:
+            HTTPException: 400 if the teams come from different editions or
+                from an edition other than the room's.
+        """
+        match_edition_id = require_same_edition(session, p1_team, p2_team)
+        if match_edition_id != room.edition_id:
+            edition = session.get(FifaEdition, room.edition_id)
+            room_code = edition.code if edition else str(room.edition_id)
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=(
+                    "Both teams must belong to the room's FIFA edition "
+                    f"({room_code}); got '{p1_team.name}' and '{p2_team.name}' "
+                    "from another edition."
+                ),
+            )
+        return match_edition_id
 
     @staticmethod
     def _get_opponent_state(
@@ -172,6 +210,10 @@ class GameService:
 
         if not p1_team or not p2_team:
             return None
+
+        # Never compare teams from different editions (they are not on the
+        # same rating snapshot).
+        GameService._assert_same_room_edition(session, room, p1_team, p2_team)
 
         # Calculate rating difference
         rating_difference = abs(p1_team.overall_rating - p2_team.overall_rating)
@@ -308,13 +350,19 @@ class GameService:
                 detail="Teams not found",
             )
 
+        # Cross-edition guard: both teams must belong to the same edition as
+        # the room (never FC 26 vs FC 27).
+        match_edition_id = GameService._assert_same_room_edition(
+            session, room, p1_team, p2_team
+        )
+
         # Compute rating difference (preliminary; protection is awarded at confirmation time)
         rating_difference = abs(p1_team.overall_rating - p2_team.overall_rating)
 
         # Create match (protection_awarded_to_id is set at confirmation time)
         match = FifotecaMatch(
             room_id=room.id,
-            edition_id=room.edition_id,
+            edition_id=match_edition_id,
             round_number=room.round_number,
             player1_id=room.player1_id,
             player2_id=room.player2_id,  # type: ignore[arg-type]
@@ -755,6 +803,8 @@ class GameService:
             }
 
         # Resolve display names for players
+        snapshot_edition = session.get(FifaEdition, room.edition_id)
+
         def _resolve_display_name(player_id):
             if not player_id:
                 return None
@@ -766,6 +816,9 @@ class GameService:
             "room": {
                 "id": str(room.id),
                 "code": room.code,
+                "edition_id": str(room.edition_id),
+                "edition_code": snapshot_edition.code if snapshot_edition else None,
+                "edition_name": snapshot_edition.name if snapshot_edition else None,
                 "ruleset": room.ruleset,
                 "status": room.status,
                 "player1_id": str(room.player1_id),

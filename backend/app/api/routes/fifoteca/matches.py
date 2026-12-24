@@ -2,11 +2,12 @@
 
 import uuid
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlmodel import Session, col, or_, select, update
 
 from app.api.deps import CurrentUser, SessionDep
 from app.models import (
+    FifaEdition,
     FifaTeam,
     FifotecaMatch,
     FifotecaMatchDetail,
@@ -18,6 +19,7 @@ from app.models import (
     MatchScoreSubmit,
     RoomStatus,
 )
+from app.services.edition_service import resolve_edition
 
 router = APIRouter(prefix="/matches", tags=["matches"])
 
@@ -491,6 +493,15 @@ async def confirm_match_result(
 def list_matches(
     current_user: CurrentUser,
     session: SessionDep,
+    edition_id: uuid.UUID | None = Query(
+        default=None,
+        description="Filter by FIFA edition. Omit for all-time history.",
+    ),
+    edition_code: str | None = Query(
+        default=None,
+        description="Filter by FIFA edition code (e.g. 'fc26'). Ignored when "
+        "edition_id is given.",
+    ),
 ) -> MatchesPublic:
     """List all matches for the current player.
 
@@ -498,9 +509,14 @@ def list_matches(
     sorted by creation date (newest first). Each match includes
     enriched data from the current player's perspective.
 
+    Analytics/history are edition-aware via ``edition_id`` / ``edition_code``;
+    omitting both keeps the default all-time history (design §6).
+
     Args:
         current_user: The authenticated user.
         session: Database session.
+        edition_id: Optional edition filter (by id).
+        edition_code: Optional edition filter (by code).
 
     Returns:
         List of matches with opponent/team names and result from player's view.
@@ -515,6 +531,13 @@ def list_matches(
             FifotecaMatch.player2_id == player.id,
         )
     )
+
+    # Optional edition filter (default: all editions / all-time history)
+    if edition_id is not None or edition_code is not None:
+        edition = resolve_edition(
+            session, edition_id=edition_id, edition_code=edition_code
+        )
+        statement = statement.where(FifotecaMatch.edition_id == edition.id)
     statement = statement.order_by(col(FifotecaMatch.created_at).desc())
 
     matches = session.exec(statement).all()
@@ -522,14 +545,17 @@ def list_matches(
     if not matches:
         return MatchesPublic(data=[], count=0)
 
-    # Collect all player IDs and team IDs for bulk lookup
+    # Collect all player IDs, team IDs and edition IDs for bulk lookup
     player_ids: set[uuid.UUID] = set()
     team_ids: set[uuid.UUID] = set()
+    edition_ids: set[uuid.UUID] = set()
     for m in matches:
         player_ids.add(m.player1_id)
         player_ids.add(m.player2_id)
         team_ids.add(m.player1_team_id)
         team_ids.add(m.player2_team_id)
+        if m.edition_id is not None:
+            edition_ids.add(m.edition_id)
 
     # Bulk fetch players and teams
     players_map: dict[uuid.UUID, FifotecaPlayer] = {}
@@ -545,6 +571,15 @@ def list_matches(
             select(FifaTeam).where(FifaTeam.id.in_(team_ids))  # type: ignore[attr-defined]
         ).all()
         teams_map = {t.id: t for t in teams}
+
+    editions_map: dict[uuid.UUID, FifaEdition] = {}
+    if edition_ids:
+        editions = session.exec(
+            select(FifaEdition).where(
+                FifaEdition.id.in_(edition_ids)  # type: ignore[attr-defined]
+            )
+        ).all()
+        editions_map = {e.id: e for e in editions}
 
     # Build enriched history rows
     history_rows: list[FifotecaMatchHistoryPublic] = []
@@ -597,6 +632,17 @@ def list_matches(
                 round_number=match.round_number,
                 rating_difference=match.rating_difference,
                 confirmed=match.confirmed,
+                edition_id=match.edition_id,
+                edition_code=(
+                    editions_map[match.edition_id].code
+                    if match.edition_id in editions_map
+                    else None
+                ),
+                edition_name=(
+                    editions_map[match.edition_id].name
+                    if match.edition_id in editions_map
+                    else None
+                ),
                 opponent_id=opponent_id,
                 opponent_display_name=opponent_name,
                 my_team_name=my_team_name,

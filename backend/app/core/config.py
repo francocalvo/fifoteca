@@ -49,6 +49,10 @@ class Settings(BaseSettings):
         ]
 
     PROJECT_NAME: str
+    # Fallback FIFA edition code used when no edition is flagged is_current
+    # (design §6). Only ever applies to NEW rooms/spins — existing rows keep
+    # whatever edition they were created with.
+    DEFAULT_EDITION_CODE: str = "fc27"
     SENTRY_DSN: HttpUrl | None = None
     POSTGRES_SERVER: str
     POSTGRES_PORT: int = 5432

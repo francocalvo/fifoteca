@@ -819,9 +819,19 @@ async def _handle_game_action(
     except SpecialSpinError as e:
         # Special spin validation error
         await _send_error(websocket, "SPECIAL_SPIN_ERROR", str(e))
+    except ValueError as e:
+        # Domain validation error from SpinService (e.g. "No leagues
+        # available" in an edition whose reference data has not been ingested
+        # yet). Report it to the acting player instead of killing the room
+        # WebSocket with an unhandled exception.
+        await _send_error(websocket, "GAME_ACTION_ERROR", str(e))
     except HTTPException as e:
         # Room not found/expired - should not happen after connection validation
         await _send_error(websocket, "ROOM_ERROR", str(e.detail))
+    except Exception as e:  # noqa: BLE001 - last-resort guard, see handlers above
+        # Never let one bad action tear down the connection: the room would
+        # lose both players' live state.
+        await _send_error(websocket, "INTERNAL_ERROR", str(e))
 
 
 async def _send_error(websocket: WebSocket, code: str, message: str) -> None:

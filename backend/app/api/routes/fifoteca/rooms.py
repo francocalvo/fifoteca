@@ -9,13 +9,14 @@ from sqlmodel import and_, col, or_, select
 from app.api.deps import CurrentUser, SessionDep
 from app.crud import get_player_by_user_id
 from app.models import (
+    FifaEdition,
     FifotecaPlayerState,
     FifotecaRoom,
     FifotecaRoomPublic,
     FifotecaRoomWithStatesPublic,
     RoomStatus,
 )
-from app.services.edition_service import resolve_current_edition
+from app.services.edition_service import resolve_edition
 from app.services.game_service import GameService
 
 router = APIRouter(prefix="/rooms", tags=["rooms"])
@@ -63,12 +64,18 @@ def create_room(
     session: SessionDep,
     current_user: CurrentUser,
     ruleset: str = "homebrew",
+    edition_code: str | None = None,
 ) -> FifotecaRoom:
     """
     Create a new game room.
 
     Generates a unique 6-character room code and initializes the room
     in WAITING status. Room expires after 60 minutes.
+
+    The room is pinned to one FIFA edition: ``edition_code`` when given,
+    otherwise the edition flagged ``is_current``, otherwise
+    ``settings.DEFAULT_EDITION_CODE`` (design §6). Every spin inside the room
+    is scoped to that edition.
     """
     # Ensure player profile exists
     player = get_player_by_user_id(session=session, user_id=current_user.id)
@@ -77,6 +84,9 @@ def create_room(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Player profile not found. Create a profile first.",
         )
+
+    # Resolve the room's edition for NEW rooms (defaults to current/fallback)
+    edition = resolve_edition(session, edition_code=edition_code)
 
     # Generate unique code
     while True:
@@ -96,7 +106,7 @@ def create_room(
         code=code,
         ruleset=ruleset,
         status=RoomStatus.WAITING,
-        edition_id=resolve_current_edition(session).id,
+        edition_id=edition.id,
         player1_id=player.id,
         expires_at=datetime.now(UTC) + timedelta(minutes=60),
     )
@@ -237,8 +247,12 @@ def get_room(
     player_states = session.exec(statement).all()
 
     # Build response
+    room_edition = session.get(FifaEdition, room.edition_id)
     room_dict = {
         "id": room.id,
+        "edition_id": room.edition_id,
+        "edition_code": room_edition.code if room_edition else None,
+        "edition_name": room_edition.name if room_edition else None,
         "code": room.code,
         "ruleset": room.ruleset,
         "status": room.status,
