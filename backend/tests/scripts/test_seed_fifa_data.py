@@ -1,11 +1,46 @@
+import csv
 from collections.abc import Generator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
+import yaml
 from sqlmodel import Session, delete, select
 
-from app.models import FifaEdition, FifaLeague, FifaTeam
+from app.models import (
+    FifaEdition,
+    FifaLeague,
+    FifaTeam,
+    FifotecaPlayer,
+    FifotecaRoom,
+    User,
+)
 from app.scripts import seed_fifa_data
+from app.scripts.spin_pool import parse_pool
+
+FC26_CSV = Path(__file__).resolve().parents[2] / "data" / "fifa_teams.csv"
+
+#: FC 26's league set with the Pro League split fixed (F2): 13 entries, 12
+#: spin-eligible. ids 101..113 follow the order below.
+FC27_LEAGUES = [
+    ("La Liga", "Spain"),
+    ("Premier League", "England"),
+    ("Bundesliga", "Germany"),
+    ("Serie A", "Italy"),
+    ("Ligue 1", "France"),
+    ("Eredivisie", "Netherlands"),
+    ("Primeira Liga", "Portugal"),
+    ("Major League Soccer", "USA"),
+    ("Liga Profesional de Fútbol", "Argentina"),
+    ("International", "National Team"),
+    ("Various", "Other Teams"),
+    ("Pro League", "Belgium"),
+    ("Pro League", "Saudi Arabia"),
+]
+SAUDI_PRO_LEAGUE_ID = 113
+BELGIAN_PRO_LEAGUE_ID = 112
+FC27_TEAMS_PER_LEAGUE = 8
 
 
 @pytest.fixture
@@ -97,7 +132,9 @@ def test_parse_csv_missing_columns(tmp_path: Path) -> None:
 def test_parse_csv_invalid_ratings(tmp_path: Path) -> None:
     """Test that ValueError is raised for invalid rating values."""
     csv_file = tmp_path / "bad_ratings.csv"
-    csv_file.write_text("Country,Team,League,Attack,Midfield,Defence\nX,Team A,League X,invalid,80,80")
+    csv_file.write_text(
+        "Country,Team,League,Attack,Midfield,Defence\nX,Team A,League X,invalid,80,80"
+    )
 
     with pytest.raises(ValueError, match="Row 2"):
         seed_fifa_data.parse_csv(csv_file)
@@ -106,7 +143,9 @@ def test_parse_csv_invalid_ratings(tmp_path: Path) -> None:
 def test_parse_csv_negative_ratings(tmp_path: Path) -> None:
     """Test that ValueError is raised for negative ratings."""
     csv_file = tmp_path / "negative_ratings.csv"
-    csv_file.write_text("Country,Team,League,Attack,Midfield,Defence\nX,Team A,League X,-10,80,80")
+    csv_file.write_text(
+        "Country,Team,League,Attack,Midfield,Defence\nX,Team A,League X,-10,80,80"
+    )
 
     with pytest.raises(ValueError, match="Row 2"):
         seed_fifa_data.parse_csv(csv_file)
@@ -115,7 +154,9 @@ def test_parse_csv_negative_ratings(tmp_path: Path) -> None:
 def test_parse_csv_ratings_over_100(tmp_path: Path) -> None:
     """Test that ValueError is raised for ratings over 100."""
     csv_file = tmp_path / "high_ratings.csv"
-    csv_file.write_text("Country,Team,League,Attack,Midfield,Defence\nX,Team A,League X,101,80,80")
+    csv_file.write_text(
+        "Country,Team,League,Attack,Midfield,Defence\nX,Team A,League X,101,80,80"
+    )
 
     with pytest.raises(ValueError, match="Row 2"):
         seed_fifa_data.parse_csv(csv_file)
@@ -146,7 +187,10 @@ def test_seed_fifa_data_creates_leagues(
 
 
 def test_seed_fifa_data_league_deduplication(
-    fc26_edition: FifaEdition, clean_fifa_db: Session, tmp_path: Path, duplicate_league_csv: str
+    fc26_edition: FifaEdition,
+    clean_fifa_db: Session,
+    tmp_path: Path,
+    duplicate_league_csv: str,
 ) -> None:
     """Test that duplicate league names are handled correctly."""
     csv_file = tmp_path / "duplicate_leagues.csv"
@@ -350,3 +394,603 @@ England,Athletic Club,Premier League,82,80,78
     # Verify they're in different leagues
     league_ids = {t.league_id for t in teams}
     assert len(league_ids) == 2
+
+
+# =========================================================================== #
+# FC 27 ingest (PLAN Part F) — pool, upsert, D8 guard, provenance, CLI
+# =========================================================================== #
+def fc27_pool_dict() -> dict[str, Any]:
+    return {
+        "edition": "fc27",
+        "leagues": [
+            {
+                "sofifa_league_id": 100 + index,
+                "name": name,
+                "country": country,
+                # Saudi Pro League is ingested for manual matches only (F2/D2).
+                "spin_eligible": country != "Saudi Arabia",
+            }
+            for index, (name, country) in enumerate(FC27_LEAGUES, start=1)
+        ],
+    }
+
+
+def fc27_pool() -> Any:
+    return parse_pool(fc27_pool_dict())
+
+
+def fc27_rows(
+    *,
+    attack: int = 80,
+    midfield: int = 75,
+    defense: int = 70,
+    teams_per_league: int = FC27_TEAMS_PER_LEAGUE,
+    real_madrid: tuple[int, int, int] = (88, 86, 83),
+    version_id: int | None = 270034,
+    scraped_at: str | None = "2026-11-01T18:20:00Z",
+) -> list[dict[str, Any]]:
+    """Rows shaped exactly like the scraper CSV (E5) for the 13 pool leagues."""
+    rows: list[dict[str, Any]] = []
+    for index, (name, country) in enumerate(FC27_LEAGUES, start=1):
+        league_id = 100 + index
+        for team_index in range(1, teams_per_league + 1):
+            is_real_madrid = name == "La Liga" and team_index == 1
+            team_name = "Real Madrid" if is_real_madrid else f"{name} Team {team_index}"
+            a, m, d = real_madrid if is_real_madrid else (attack, midfield, defense)
+            rows.append(
+                {
+                    "team_name": team_name,
+                    "league_name": name,
+                    "country": country,
+                    "attack_rating": a,
+                    "midfield_rating": m,
+                    "defense_rating": d,
+                    "ea_overall": 80,
+                    "players": 25,
+                    "sofifa_team_id": league_id * 1000 + team_index,
+                    "sofifa_league_id": league_id,
+                    "version_id": version_id,
+                    "scraped_at": scraped_at,
+                }
+            )
+    return rows
+
+
+def write_fc27_csv(path: Path, rows: list[dict[str, Any]]) -> Path:
+    """Write rows in the scraper's CSV schema (E5)."""
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(
+            [
+                "Country",
+                "Team",
+                "League",
+                "Attack",
+                "Midfield",
+                "Defence",
+                "EA_Overall",
+                "Players",
+                "SofifaTeamId",
+                "SofifaLeagueId",
+                "Edition",
+                "VersionId",
+                "ScrapedAt",
+            ]
+        )
+        for row in rows:
+            writer.writerow(
+                [
+                    row["country"],
+                    row["team_name"],
+                    row["league_name"],
+                    row["attack_rating"],
+                    row["midfield_rating"],
+                    row["defense_rating"],
+                    row["ea_overall"],
+                    row["players"],
+                    row["sofifa_team_id"],
+                    row["sofifa_league_id"],
+                    "fc27",
+                    row["version_id"] or "",
+                    row["scraped_at"] or "",
+                ]
+            )
+    return path
+
+
+@pytest.fixture
+def fc27_edition(db: Session) -> FifaEdition:
+    """The migration-seeded FC 27 edition (not current: FC 26 is)."""
+    edition = db.exec(select(FifaEdition).where(FifaEdition.code == "fc27")).first()
+    assert edition is not None, "fc27 edition missing — run the migrations"
+    return edition
+
+
+@pytest.fixture
+def seeded_fc26(fc26_edition: FifaEdition, clean_fifa_db: Session) -> Session:
+    """Seed the real FC 26 CSV (273 teams) — the baseline FC 27 must not touch."""
+    rows = seed_fifa_data.parse_csv(FC26_CSV)
+    seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
+    return clean_fifa_db
+
+
+def fc27_teams(session: Session, edition: FifaEdition) -> list[FifaTeam]:
+    return list(
+        session.exec(select(FifaTeam).where(FifaTeam.edition_id == edition.id)).all()
+    )
+
+
+def test_seed_fc27_pool_ingest_creates_13_leagues_and_12_spin_eligible(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+
+    stats = seed_fifa_data.seed_fifa_data(
+        db, fc27_rows(), edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+
+    assert stats["leagues_created"] == 13
+    assert stats["teams_created"] == 13 * FC27_TEAMS_PER_LEAGUE
+    assert stats["teams_updated"] == 0
+
+    leagues = db.exec(
+        select(FifaLeague).where(FifaLeague.edition_id == fc27_edition.id)
+    ).all()
+    assert len(leagues) == 13
+    assert len([league for league in leagues if league.is_spin_eligible]) == 12
+
+    spin_by_key = {
+        (league.name, league.country): league.is_spin_eligible for league in leagues
+    }
+    assert spin_by_key[("Pro League", "Belgium")] is True
+    assert spin_by_key[("Pro League", "Saudi Arabia")] is False
+
+    # Overall is always the derived sum, never EA's 40-90 scale (F1).
+    teams = fc27_teams(db, fc27_edition)
+    assert len(teams) == 13 * FC27_TEAMS_PER_LEAGUE
+    for team in teams:
+        assert team.overall_rating == (
+            team.attack_rating + team.midfield_rating + team.defense_rating
+        )
+        league = db.get(FifaLeague, team.league_id)
+        assert league is not None
+        assert team.edition_id == league.edition_id == fc27_edition.id
+        assert team.ea_overall == 80
+
+    # FC 26 must not move by a single row.
+    fc26_teams = db.exec(
+        select(FifaTeam).where(FifaTeam.edition_id != fc27_edition.id)
+    ).all()
+    assert len(fc26_teams) == 273
+
+
+def test_seed_fc27_is_idempotent(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+    rows = fc27_rows()
+    seed_fifa_data.seed_fifa_data(
+        db, rows, edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+    count_before = len(fc27_teams(db, fc27_edition))
+
+    stats = seed_fifa_data.seed_fifa_data(
+        db, rows, edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+
+    assert stats["leagues_created"] == 0
+    assert stats["leagues_updated"] == 0
+    assert stats["teams_created"] == 0
+    assert stats["teams_updated"] == 0
+    assert stats["teams_skipped"] == 13 * FC27_TEAMS_PER_LEAGUE
+    assert len(fc27_teams(db, fc27_edition)) == count_before
+
+
+def test_seed_fc27_update_upserts_ratings_of_only_that_edition(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+    seed_fifa_data.seed_fifa_data(
+        db, fc27_rows(), edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+    fc26_real_madrid = db.exec(
+        select(FifaTeam).where(
+            FifaTeam.name == "Real Madrid", FifaTeam.edition_id != fc27_edition.id
+        )
+    ).first()
+    assert fc26_real_madrid is not None
+    fc26_ratings = (
+        fc26_real_madrid.attack_rating,
+        fc26_real_madrid.midfield_rating,
+        fc26_real_madrid.defense_rating,
+    )
+
+    stats = seed_fifa_data.seed_fifa_data(
+        db,
+        fc27_rows(defense=71),
+        edition=fc27_edition,
+        pool=fc27_pool(),
+        update=True,
+        source="sofifa",
+    )
+
+    assert stats["teams_created"] == 0
+    # Every team except the unchanged Real Madrid spot-check row.
+    assert stats["teams_updated"] == 13 * FC27_TEAMS_PER_LEAGUE - 1
+    assert stats["teams_skipped"] == 1
+
+    updated = db.exec(
+        select(FifaTeam).where(
+            FifaTeam.name == "Premier League Team 1",
+            FifaTeam.edition_id == fc27_edition.id,
+        )
+    ).first()
+    assert updated is not None
+    assert updated.defense_rating == 71
+    assert updated.overall_rating == 80 + 75 + 71
+
+    db.refresh(fc26_real_madrid)
+    assert (
+        fc26_real_madrid.attack_rating,
+        fc26_real_madrid.midfield_rating,
+        fc26_real_madrid.defense_rating,
+    ) == fc26_ratings
+
+
+def test_seed_fc27_update_is_refused_when_the_edition_is_in_use(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    """D8: ratings are frozen once a room or match references the edition."""
+    db = seeded_fc26
+    seed_fifa_data.seed_fifa_data(
+        db, fc27_rows(), edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+
+    user = User(email="d8-freeze@example.com", hashed_password="x")
+    db.add(user)
+    db.flush()
+    player = FifotecaPlayer(user_id=user.id, display_name="D8 Player")
+    db.add(player)
+    db.flush()
+    room = FifotecaRoom(
+        edition_id=fc27_edition.id,
+        code="D8FREE",
+        player1_id=player.id,
+        expires_at=datetime.now(UTC) + timedelta(hours=1),
+    )
+    db.add(room)
+    db.commit()
+
+    with pytest.raises(seed_fifa_data.IngestError, match="ratings are frozen"):
+        seed_fifa_data.seed_fifa_data(
+            db,
+            fc27_rows(defense=71),
+            edition=fc27_edition,
+            pool=fc27_pool(),
+            update=True,
+            source="sofifa",
+        )
+
+    unchanged = db.exec(
+        select(FifaTeam).where(
+            FifaTeam.name == "Premier League Team 1",
+            FifaTeam.edition_id == fc27_edition.id,
+        )
+    ).first()
+    assert unchanged is not None
+    assert unchanged.defense_rating == 70
+
+
+def test_seed_fc27_rejects_a_league_outside_the_pool(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+    rows = fc27_rows()
+    for row in rows:
+        if row["league_name"] == "Serie A":
+            row["league_name"] = "Serie B"
+            row["sofifa_league_id"] = 777
+
+    with pytest.raises(seed_fifa_data.IngestError, match="not in the pool file"):
+        seed_fifa_data.seed_fifa_data(
+            db, rows, edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+        )
+
+    assert fc27_teams(db, fc27_edition) == []
+
+
+def test_seed_fc27_rejects_ea_overall_used_as_overall_rating(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    """F1: a 40-90 scale rating set must abort the ingest."""
+    db = seeded_fc26
+    rows = fc27_rows(attack=45, midfield=45, defense=45)
+
+    with pytest.raises(seed_fifa_data.IngestError, match="looks like EA's"):
+        seed_fifa_data.seed_fifa_data(
+            db, rows, edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+        )
+
+    assert fc27_teams(db, fc27_edition) == []
+
+
+def test_seed_fc27_rejects_a_truncated_league(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+    rows = [
+        row for row in fc27_rows(teams_per_league=3) if row["league_name"] != "Serie A"
+    ]
+
+    with pytest.raises(seed_fifa_data.IngestError, match="only 3 teams"):
+        seed_fifa_data.seed_fifa_data(
+            db, rows, edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+        )
+
+    assert fc27_teams(db, fc27_edition) == []
+
+
+def test_seed_fc27_reports_teams_absent_from_the_csv_without_deleting_them(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+    seed_fifa_data.seed_fifa_data(
+        db, fc27_rows(), edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+    serie_a = db.exec(
+        select(FifaLeague).where(
+            FifaLeague.name == "Serie A", FifaLeague.edition_id == fc27_edition.id
+        )
+    ).one()
+    db.add(
+        FifaTeam(
+            name="Ghost FC",
+            league_id=serie_a.id,
+            edition_id=fc27_edition.id,
+            attack_rating=70,
+            midfield_rating=70,
+            defense_rating=70,
+            overall_rating=210,
+            sofifa_team_id=999999,
+        )
+    )
+    db.commit()
+
+    stats = seed_fifa_data.seed_fifa_data(
+        db, fc27_rows(), edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+
+    assert stats["teams_removed"] == 1
+    assert (
+        db.exec(
+            select(FifaTeam).where(
+                FifaTeam.name == "Ghost FC", FifaTeam.edition_id == fc27_edition.id
+            )
+        ).first()
+        is not None
+    )
+
+
+def test_seed_fc27_records_provenance_on_the_edition(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+
+    seed_fifa_data.seed_fifa_data(
+        db,
+        fc27_rows(version_id=270099, scraped_at="2026-11-02T09:30:00Z"),
+        edition=fc27_edition,
+        pool=fc27_pool(),
+        source="sofifa",
+    )
+
+    db.refresh(fc27_edition)
+    assert fc27_edition.source == "sofifa"
+    assert fc27_edition.source_version_id == 270099
+    assert fc27_edition.source_scraped_at is not None
+    assert fc27_edition.source_scraped_at.year == 2026
+    assert fc27_edition.is_current is False  # ingest never flips the current edition
+
+
+def test_seed_fc27_dry_run_writes_nothing(
+    seeded_fc26: Session, fc27_edition: FifaEdition
+) -> None:
+    db = seeded_fc26
+
+    stats = seed_fifa_data.seed_fifa_data(
+        db,
+        fc27_rows(),
+        edition=fc27_edition,
+        pool=fc27_pool(),
+        source="sofifa",
+        commit=False,
+    )
+
+    assert stats["teams_created"] == 13 * FC27_TEAMS_PER_LEAGUE
+    assert fc27_teams(db, fc27_edition) == []
+
+
+def test_seed_fc26_path_keeps_the_merged_pro_league(
+    clean_fifa_db: Session, fc26_edition: FifaEdition
+) -> None:
+    """FC 26 history must keep resolving against the merged league (F2)."""
+    rows = seed_fifa_data.parse_csv(FC26_CSV)
+
+    stats = seed_fifa_data.seed_fifa_data(clean_fifa_db, rows, edition=fc26_edition)
+
+    assert stats["leagues_created"] == 12
+    assert stats["teams_created"] == 273
+    pro_leagues = clean_fifa_db.exec(
+        select(FifaLeague).where(
+            FifaLeague.name == "Pro League", FifaLeague.edition_id == fc26_edition.id
+        )
+    ).all()
+    assert len(pro_leagues) == 1
+
+
+def test_resolve_or_create_edition_creates_a_non_current_edition(db: Session) -> None:
+    edition = seed_fifa_data.resolve_or_create_edition(db, "fc28", source="sofifa")
+    db.commit()
+
+    assert edition.code == "fc28"
+    assert edition.season_year == 2028
+    assert edition.name == "EA Sports FC 28"
+    assert edition.is_current is False
+
+    with pytest.raises(seed_fifa_data.IngestError, match="unknown edition"):
+        seed_fifa_data.resolve_or_create_edition(db, "not-a-code")
+
+
+def test_cli_ingests_a_fc27_csv_through_the_pool(
+    seeded_fc26: Session,
+    fc27_edition: FifaEdition,
+    tmp_path: Path,
+) -> None:
+    db = seeded_fc26
+    pool_path = tmp_path / "spin_pool_fc27.yaml"
+    pool_path.write_text(yaml.safe_dump(fc27_pool_dict()), encoding="utf-8")
+    csv_path = write_fc27_csv(tmp_path / "sofifa_fc27_teams.csv", fc27_rows())
+
+    exit_code = seed_fifa_data.main(
+        [
+            "--edition",
+            "fc27",
+            "--source",
+            "sofifa",
+            "--pool",
+            str(pool_path),
+            str(csv_path),
+        ]
+    )
+
+    assert exit_code == 0
+    assert len(fc27_teams(db, fc27_edition)) == 13 * FC27_TEAMS_PER_LEAGUE
+    # The startup-seeded FC 26 rows are untouched.
+    assert (
+        len(
+            db.exec(
+                select(FifaTeam).where(FifaTeam.edition_id != fc27_edition.id)
+            ).all()
+        )
+        == 273
+    )
+
+
+def test_cli_dry_run_reports_but_writes_nothing(
+    seeded_fc26: Session,
+    fc27_edition: FifaEdition,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    db = seeded_fc26
+    pool_path = tmp_path / "spin_pool_fc27.yaml"
+    pool_path.write_text(yaml.safe_dump(fc27_pool_dict()), encoding="utf-8")
+    csv_path = write_fc27_csv(tmp_path / "sofifa_fc27_teams.csv", fc27_rows())
+
+    with caplog.at_level("INFO"):
+        exit_code = seed_fifa_data.main(
+            [
+                "--edition",
+                "fc27",
+                "--source",
+                "sofifa",
+                "--pool",
+                str(pool_path),
+                "--dry-run",
+                str(csv_path),
+            ]
+        )
+
+    assert exit_code == 0
+    assert "104 teams created" in caplog.text
+    assert fc27_teams(db, fc27_edition) == []
+
+
+def test_cli_requires_a_pool_for_the_sofifa_source(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    csv_path = write_fc27_csv(tmp_path / "sofifa_fc27_teams.csv", fc27_rows())
+
+    with caplog.at_level("ERROR"):
+        exit_code = seed_fifa_data.main(
+            ["--edition", "fc27", "--source", "sofifa", str(csv_path)]
+        )
+
+    assert exit_code == 1
+    assert "requires --pool" in caplog.text
+
+
+def test_cli_update_is_refused_when_the_edition_is_in_use(
+    seeded_fc26: Session,
+    fc27_edition: FifaEdition,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    db = seeded_fc26
+    pool_path = tmp_path / "spin_pool_fc27.yaml"
+    pool_path.write_text(yaml.safe_dump(fc27_pool_dict()), encoding="utf-8")
+    csv_path = write_fc27_csv(tmp_path / "sofifa_fc27_teams.csv", fc27_rows())
+    seed_fifa_data.seed_fifa_data(
+        db, fc27_rows(), edition=fc27_edition, pool=fc27_pool(), source="sofifa"
+    )
+
+    user = User(email="d8-cli@example.com", hashed_password="x")
+    db.add(user)
+    db.flush()
+    player = FifotecaPlayer(user_id=user.id, display_name="D8 CLI Player")
+    db.add(player)
+    db.flush()
+    db.add(
+        FifotecaRoom(
+            edition_id=fc27_edition.id,
+            code="D8CLIU",
+            player1_id=player.id,
+            expires_at=datetime.now(UTC) + timedelta(hours=1),
+        )
+    )
+    db.commit()
+
+    with caplog.at_level("ERROR"):
+        exit_code = seed_fifa_data.main(
+            [
+                "--edition",
+                "fc27",
+                "--source",
+                "sofifa",
+                "--pool",
+                str(pool_path),
+                "--update",
+                str(csv_path),
+            ]
+        )
+
+    assert exit_code == 1
+    assert "ratings are frozen (D8)" in caplog.text
+
+
+def test_format_summary_lists_all_counters() -> None:
+    summary = seed_fifa_data.format_summary(
+        {
+            "leagues_created": 13,
+            "leagues_updated": 0,
+            "leagues_skipped": 0,
+            "teams_created": 104,
+            "teams_updated": 0,
+            "teams_skipped": 0,
+            "teams_removed": 2,
+        }
+    )
+
+    assert "13 leagues created" in summary
+    assert "104 teams created" in summary
+    assert "2 present-in-DB-but-absent-from-CSV (reported, not deleted)" in summary
+
+
+def test_validate_rows_flags_duplicate_league_team() -> None:
+    rows = fc27_rows()
+    rows.append(dict(rows[0]))
+
+    with pytest.raises(
+        seed_fifa_data.IngestError, match="duplicate \\(league, team\\)"
+    ):
+        seed_fifa_data.validate_rows(rows, pool=fc27_pool(), min_teams_per_league=8)

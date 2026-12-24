@@ -1,0 +1,84 @@
+# Curated spin pool for EA FC 27 — the single source of truth for
+#   * which sofifa leagues the scraper fetches (PLAN D7), and
+#   * which leagues the ingest accepts, plus their spin eligibility (PLAN D2).
+#
+# The 13 entries mirror FC 26's 12 leagues with the `Pro League` split fixed
+# (F2): Belgium keeps the spin slot, Saudi Arabia is ingested for manual
+# matches only. 13 leagues ingested -> 12 spin-eligible.
+#
+# STATUS: BLOCKED ON `sofifa_league_id` (T5.3).
+# sofifa.com answers every request with a Cloudflare challenge ("Just a
+# moment..." / "Attention Required!") from an automated browser, so
+# `sofifa_scrape.py --discover` could not be run and the ids are unknown.
+# Ids must NOT be guessed: run
+#
+#     uv run scripts/sofifa_scrape.py --discover
+#
+# in a browser you can clear the challenge with, then fill each entry's
+# `sofifa_league_id` from the resulting `~/.cache/sofifa/catalog_<version>.json`.
+# Until then `load_pool()` refuses to run (it reports the entries missing ids)
+# and no CSV can be produced.
+#
+# `International` / `Various` are not real club leagues on sofifa; whether they
+# exist there is decided from the catalog. If they do not, set
+# `source: manual` (which requires no id) and author their teams by hand in
+# `backend/data/fc27_manual_teams.csv`.
+
+edition: fc27
+leagues:
+  - sofifa_league_id: null
+    name: Bundesliga
+    country: Germany
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Eredivisie
+    country: Netherlands
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: International
+    country: National Team
+    spin_eligible: true
+    note: T5.3 — likely source manual (national teams, not a sofifa club league)
+  - sofifa_league_id: null
+    name: La Liga
+    country: Spain
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Liga Profesional de Fútbol
+    country: Argentina
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Ligue 1
+    country: France
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Major League Soccer
+    country: USA
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Premier League
+    country: England
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Primeira Liga
+    country: Portugal
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Pro League
+    country: Belgium
+    spin_eligible: true
+    note: F2 — Belgian Pro League keeps the FC 27 spin slot
+  - sofifa_league_id: null
+    name: Pro League
+    country: Saudi Arabia
+    spin_eligible: false
+    note: F2 — ingested for manual matches only, not spin-eligible
+  - sofifa_league_id: null
+    name: Serie A
+    country: Italy
+    spin_eligible: true
+  - sofifa_league_id: null
+    name: Various
+    country: Other Teams
+    spin_eligible: true
+    note: T5.3 — catch-all; likely source manual
