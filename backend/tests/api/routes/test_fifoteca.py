@@ -8,6 +8,7 @@ from sqlmodel import Session, delete, or_, select
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.models import (
+    FifaEdition,
     FifaLeague,
     FifaTeam,
     FifotecaMatch,
@@ -27,8 +28,12 @@ def test_read_leagues(
 ) -> None:
     """Test retrieving all leagues."""
     # Create test leagues with unique names
-    league1 = FifaLeague(edition_id=get_edition_id(db), name="Alpha League", country="England")
-    league2 = FifaLeague(edition_id=get_edition_id(db), name="Beta League", country="Spain")
+    league1 = FifaLeague(
+        edition_id=get_edition_id(db), name="Alpha League", country="England"
+    )
+    league2 = FifaLeague(
+        edition_id=get_edition_id(db), name="Beta League", country="Spain"
+    )
     db.add(league1)
     db.add(league2)
     db.commit()
@@ -66,11 +71,14 @@ def test_read_league_teams(
 ) -> None:
     """Test retrieving teams for a specific league."""
     # Create test league and teams with unique names
-    league = FifaLeague(edition_id=get_edition_id(db), name="English League", country="England")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="English League", country="England"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Arsenal",
         league_id=league.id,
         attack_rating=85,
@@ -78,7 +86,8 @@ def test_read_league_teams(
         defense_rating=84,
         overall_rating=252,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Chelsea",
         league_id=league.id,
         attack_rating=82,
@@ -151,13 +160,18 @@ def test_read_teams(
     db.commit()
 
     # Create test leagues and teams with unique names
-    league1 = FifaLeague(edition_id=get_edition_id(db), name="League A", country="England")
-    league2 = FifaLeague(edition_id=get_edition_id(db), name="League B", country="Spain")
+    league1 = FifaLeague(
+        edition_id=get_edition_id(db), name="League A", country="England"
+    )
+    league2 = FifaLeague(
+        edition_id=get_edition_id(db), name="League B", country="Spain"
+    )
     db.add(league1)
     db.add(league2)
     db.flush()
 
-    team1 = FifaTeam(edition_id=get_edition_id(db),
+    team1 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Arsenal",
         league_id=league1.id,
         attack_rating=85,
@@ -165,7 +179,8 @@ def test_read_teams(
         defense_rating=84,
         overall_rating=252,
     )
-    team2 = FifaTeam(edition_id=get_edition_id(db),
+    team2 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Real Madrid",
         league_id=league2.id,
         attack_rating=88,
@@ -202,13 +217,18 @@ def test_read_teams_by_league_id(
 ) -> None:
     """Test filtering teams by league ID."""
     # Create test leagues and teams with unique names
-    league1 = FifaLeague(edition_id=get_edition_id(db), name="League C", country="England")
-    league2 = FifaLeague(edition_id=get_edition_id(db), name="League D", country="Spain")
+    league1 = FifaLeague(
+        edition_id=get_edition_id(db), name="League C", country="England"
+    )
+    league2 = FifaLeague(
+        edition_id=get_edition_id(db), name="League D", country="Spain"
+    )
     db.add(league1)
     db.add(league2)
     db.flush()
 
-    team1 = FifaTeam(edition_id=get_edition_id(db),
+    team1 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Arsenal",
         league_id=league1.id,
         attack_rating=85,
@@ -216,7 +236,8 @@ def test_read_teams_by_league_id(
         defense_rating=84,
         overall_rating=252,
     )
-    team2 = FifaTeam(edition_id=get_edition_id(db),
+    team2 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Chelsea",
         league_id=league1.id,
         attack_rating=82,
@@ -224,7 +245,8 @@ def test_read_teams_by_league_id(
         defense_rating=83,
         overall_rating=249,
     )
-    team3 = FifaTeam(edition_id=get_edition_id(db),
+    team3 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Real Madrid",
         league_id=league2.id,
         attack_rating=88,
@@ -255,11 +277,14 @@ def test_read_teams_by_min_rating(
     client: TestClient, normal_user_token_headers: dict[str, str], db: Session
 ) -> None:
     """Test filtering teams by minimum rating."""
-    league = FifaLeague(edition_id=get_edition_id(db), name="League E", country="England")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="League E", country="England"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Arsenal",
         league_id=league.id,
         attack_rating=85,
@@ -267,7 +292,8 @@ def test_read_teams_by_min_rating(
         defense_rating=84,
         overall_rating=252,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Chelsea",
         league_id=league.id,
         attack_rating=82,
@@ -275,7 +301,8 @@ def test_read_teams_by_min_rating(
         defense_rating=83,
         overall_rating=249,
     )
-    team3 = FifaTeam(edition_id=league.edition_id,
+    team3 = FifaTeam(
+        edition_id=league.edition_id,
         name="Manchester City",
         league_id=league.id,
         attack_rating=89,
@@ -307,11 +334,14 @@ def test_read_teams_by_max_rating(
     client: TestClient, normal_user_token_headers: dict[str, str], db: Session
 ) -> None:
     """Test filtering teams by maximum rating."""
-    league = FifaLeague(edition_id=get_edition_id(db), name="League F", country="England")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="League F", country="England"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Arsenal",
         league_id=league.id,
         attack_rating=85,
@@ -319,7 +349,8 @@ def test_read_teams_by_max_rating(
         defense_rating=84,
         overall_rating=252,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Chelsea",
         league_id=league.id,
         attack_rating=82,
@@ -327,7 +358,8 @@ def test_read_teams_by_max_rating(
         defense_rating=83,
         overall_rating=249,
     )
-    team3 = FifaTeam(edition_id=league.edition_id,
+    team3 = FifaTeam(
+        edition_id=league.edition_id,
         name="Manchester City",
         league_id=league.id,
         attack_rating=89,
@@ -360,13 +392,18 @@ def test_read_teams_combined_filters(
 ) -> None:
     """Test filtering teams with combined filters."""
     # Create test leagues and teams with unique names
-    league1 = FifaLeague(edition_id=get_edition_id(db), name="League G", country="England")
-    league2 = FifaLeague(edition_id=get_edition_id(db), name="League H", country="Spain")
+    league1 = FifaLeague(
+        edition_id=get_edition_id(db), name="League G", country="England"
+    )
+    league2 = FifaLeague(
+        edition_id=get_edition_id(db), name="League H", country="Spain"
+    )
     db.add(league1)
     db.add(league2)
     db.flush()
 
-    team1 = FifaTeam(edition_id=get_edition_id(db),
+    team1 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Arsenal",
         league_id=league1.id,
         attack_rating=85,
@@ -374,7 +411,8 @@ def test_read_teams_combined_filters(
         defense_rating=84,
         overall_rating=252,
     )
-    team2 = FifaTeam(edition_id=get_edition_id(db),
+    team2 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Chelsea",
         league_id=league1.id,
         attack_rating=82,
@@ -382,7 +420,8 @@ def test_read_teams_combined_filters(
         defense_rating=83,
         overall_rating=249,
     )
-    team3 = FifaTeam(edition_id=get_edition_id(db),
+    team3 = FifaTeam(
+        edition_id=get_edition_id(db),
         name="Real Madrid",
         league_id=league2.id,
         attack_rating=88,
@@ -1122,7 +1161,8 @@ def test_join_room_full_third_user_rejected(
     try:
         # Build the full-but-WAITING room directly: the join flow flips the
         # status atomically, so the API can never produce this state itself.
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="FULLR1",
             ruleset="homebrew",
             status=RoomStatus.WAITING,
@@ -1337,7 +1377,8 @@ def test_get_room_expired(
 
     try:
         # Create expired room directly
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="EXPIR1",
             ruleset="homebrew",
             status=RoomStatus.WAITING,
@@ -1407,7 +1448,8 @@ def test_join_room_expired_returns_410(
 
     try:
         # Create expired room directly
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="EXPJON",  # 6 chars max
             ruleset="homebrew",
             status=RoomStatus.WAITING,
@@ -1606,11 +1648,14 @@ def test_submit_match_score_success(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -1618,7 +1663,8 @@ def test_submit_match_score_success(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -1630,7 +1676,8 @@ def test_submit_match_score_success(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -1643,7 +1690,8 @@ def test_submit_match_score_success(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -1750,11 +1798,14 @@ def test_submit_match_score_non_participant_forbidden(
             db.add(normal_player)
             db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -1762,7 +1813,8 @@ def test_submit_match_score_non_participant_forbidden(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -1774,7 +1826,8 @@ def test_submit_match_score_non_participant_forbidden(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -1787,7 +1840,8 @@ def test_submit_match_score_non_participant_forbidden(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -1870,11 +1924,14 @@ def test_submit_match_score_already_submitted(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -1882,7 +1939,8 @@ def test_submit_match_score_already_submitted(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -1894,7 +1952,8 @@ def test_submit_match_score_already_submitted(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -1907,7 +1966,8 @@ def test_submit_match_score_already_submitted(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -2002,11 +2062,14 @@ def test_confirm_match_submitting_player_forbidden(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -2014,7 +2077,8 @@ def test_confirm_match_submitting_player_forbidden(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -2026,7 +2090,8 @@ def test_confirm_match_submitting_player_forbidden(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2039,7 +2104,8 @@ def test_confirm_match_submitting_player_forbidden(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -2132,11 +2198,14 @@ def test_confirm_match_success(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -2144,7 +2213,8 @@ def test_confirm_match_success(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -2156,7 +2226,8 @@ def test_confirm_match_success(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2169,7 +2240,8 @@ def test_confirm_match_success(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -2280,11 +2352,14 @@ def test_confirm_match_draw_updates_stats(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -2292,7 +2367,8 @@ def test_confirm_match_draw_updates_stats(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -2304,7 +2380,8 @@ def test_confirm_match_draw_updates_stats(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2317,7 +2394,8 @@ def test_confirm_match_draw_updates_stats(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -2437,11 +2515,14 @@ def test_list_matches_returns_player_matches(
     db.add(player3)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -2449,7 +2530,8 @@ def test_list_matches_returns_player_matches(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -2462,7 +2544,8 @@ def test_list_matches_returns_player_matches(
     db.flush()
 
     # Create room and match for player1 vs player2
-    room1 = FifotecaRoom(edition_id=get_edition_id(db),
+    room1 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2475,7 +2558,8 @@ def test_list_matches_returns_player_matches(
     db.add(room1)
     db.flush()
 
-    match1 = FifotecaMatch(edition_id=get_edition_id(db),
+    match1 = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room1.id,
         round_number=1,
         player1_id=player1.id,
@@ -2489,7 +2573,8 @@ def test_list_matches_returns_player_matches(
     db.flush()
 
     # Create room and match for player2 vs player3 (player1 not involved)
-    room2 = FifotecaRoom(edition_id=get_edition_id(db),
+    room2 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST45",
         ruleset="standard",
         player1_id=player2.id,
@@ -2502,7 +2587,8 @@ def test_list_matches_returns_player_matches(
     db.add(room2)
     db.flush()
 
-    match2 = FifotecaMatch(edition_id=get_edition_id(db),
+    match2 = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room2.id,
         round_number=1,
         player1_id=player2.id,
@@ -2610,11 +2696,14 @@ def test_list_matches_enriched_result_calculation(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League Result", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League Result", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="TeamA",
         league_id=league.id,
         attack_rating=80,
@@ -2622,7 +2711,8 @@ def test_list_matches_enriched_result_calculation(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="TeamB",
         league_id=league.id,
         attack_rating=80,
@@ -2635,7 +2725,8 @@ def test_list_matches_enriched_result_calculation(
     db.flush()
 
     # Create a WIN match for player1 (3-1)
-    room1 = FifotecaRoom(edition_id=get_edition_id(db),
+    room1 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="WIN1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2648,7 +2739,8 @@ def test_list_matches_enriched_result_calculation(
     db.add(room1)
     db.flush()
 
-    match_win = FifotecaMatch(edition_id=get_edition_id(db),
+    match_win = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room1.id,
         round_number=1,
         player1_id=player1.id,
@@ -2664,7 +2756,8 @@ def test_list_matches_enriched_result_calculation(
     db.flush()
 
     # Create a LOSS match for player1 (0-2)
-    room2 = FifotecaRoom(edition_id=get_edition_id(db),
+    room2 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="LOSS1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2677,7 +2770,8 @@ def test_list_matches_enriched_result_calculation(
     db.add(room2)
     db.flush()
 
-    match_loss = FifotecaMatch(edition_id=get_edition_id(db),
+    match_loss = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room2.id,
         round_number=1,
         player1_id=player1.id,
@@ -2693,7 +2787,8 @@ def test_list_matches_enriched_result_calculation(
     db.flush()
 
     # Create a DRAW match for player1 (2-2)
-    room3 = FifotecaRoom(edition_id=get_edition_id(db),
+    room3 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="DRAW1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2706,7 +2801,8 @@ def test_list_matches_enriched_result_calculation(
     db.add(room3)
     db.flush()
 
-    match_draw = FifotecaMatch(edition_id=get_edition_id(db),
+    match_draw = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room3.id,
         round_number=1,
         player1_id=player1.id,
@@ -2819,11 +2915,14 @@ def test_list_matches_sorted_newest_first(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League Sorted", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League Sorted", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="TeamX",
         league_id=league.id,
         attack_rating=80,
@@ -2831,7 +2930,8 @@ def test_list_matches_sorted_newest_first(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="TeamY",
         league_id=league.id,
         attack_rating=80,
@@ -2846,7 +2946,8 @@ def test_list_matches_sorted_newest_first(
     # Create 3 matches with slight time difference to ensure order
     import time
 
-    room1 = FifotecaRoom(edition_id=get_edition_id(db),
+    room1 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="ORDR1",
         ruleset="standard",
         player1_id=player1.id,
@@ -2859,7 +2960,8 @@ def test_list_matches_sorted_newest_first(
     db.add(room1)
     db.flush()
 
-    match1 = FifotecaMatch(edition_id=get_edition_id(db),
+    match1 = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room1.id,
         round_number=1,
         player1_id=player1.id,
@@ -2873,7 +2975,8 @@ def test_list_matches_sorted_newest_first(
     db.commit()
     time.sleep(0.01)  # Small delay to ensure different created_at
 
-    room2 = FifotecaRoom(edition_id=get_edition_id(db),
+    room2 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="ORDR2",
         ruleset="standard",
         player1_id=player1.id,
@@ -2886,7 +2989,8 @@ def test_list_matches_sorted_newest_first(
     db.add(room2)
     db.flush()
 
-    match2 = FifotecaMatch(edition_id=get_edition_id(db),
+    match2 = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room2.id,
         round_number=1,
         player1_id=player1.id,
@@ -2900,7 +3004,8 @@ def test_list_matches_sorted_newest_first(
     db.commit()
     time.sleep(0.01)
 
-    room3 = FifotecaRoom(edition_id=get_edition_id(db),
+    room3 = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="ORDR3",
         ruleset="standard",
         player1_id=player1.id,
@@ -2913,7 +3018,8 @@ def test_list_matches_sorted_newest_first(
     db.add(room3)
     db.flush()
 
-    match3 = FifotecaMatch(edition_id=get_edition_id(db),
+    match3 = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room3.id,
         round_number=1,
         player1_id=player1.id,
@@ -3012,11 +3118,14 @@ def test_get_match_participant_allowed(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -3024,7 +3133,8 @@ def test_get_match_participant_allowed(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -3036,7 +3146,8 @@ def test_get_match_participant_allowed(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -3049,7 +3160,8 @@ def test_get_match_participant_allowed(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -3160,11 +3272,14 @@ def test_get_match_outsider_forbidden(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test League", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test League", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team1",
         league_id=league.id,
         attack_rating=80,
@@ -3172,7 +3287,8 @@ def test_get_match_outsider_forbidden(
         defense_rating=80,
         overall_rating=240,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="Team2",
         league_id=league.id,
         attack_rating=80,
@@ -3184,7 +3300,8 @@ def test_get_match_outsider_forbidden(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="TEST1",
         ruleset="standard",
         player1_id=player1.id,
@@ -3197,7 +3314,8 @@ def test_get_match_outsider_forbidden(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -3388,11 +3506,14 @@ def test_list_matches_analytics_fields(
     db.add(player2)
     db.flush()
 
-    league = FifaLeague(edition_id=get_edition_id(db), name="AnalyticsTestLeague", country="Test")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="AnalyticsTestLeague", country="Test"
+    )
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name="AnalyticsTeamA",
         league_id=league.id,
         attack_rating=90,
@@ -3400,7 +3521,8 @@ def test_list_matches_analytics_fields(
         defense_rating=80,
         overall_rating=255,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name="AnalyticsTeamB",
         league_id=league.id,
         attack_rating=75,
@@ -3412,7 +3534,8 @@ def test_list_matches_analytics_fields(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="ANLY01",
         ruleset="standard",
         player1_id=player1.id,
@@ -3425,7 +3548,8 @@ def test_list_matches_analytics_fields(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -3540,7 +3664,8 @@ def _create_match_setup(
     db.add(league)
     db.flush()
 
-    team1 = FifaTeam(edition_id=league.edition_id,
+    team1 = FifaTeam(
+        edition_id=league.edition_id,
         name=f"Team1-{league_name}",
         league_id=league.id,
         attack_rating=80,
@@ -3548,7 +3673,8 @@ def _create_match_setup(
         defense_rating=80,
         overall_rating=team1_rating,
     )
-    team2 = FifaTeam(edition_id=league.edition_id,
+    team2 = FifaTeam(
+        edition_id=league.edition_id,
         name=f"Team2-{league_name}",
         league_id=league.id,
         attack_rating=80,
@@ -3560,7 +3686,8 @@ def _create_match_setup(
     db.add(team2)
     db.flush()
 
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code=room_code,
         ruleset="standard",
         player1_id=player1.id,
@@ -3573,7 +3700,8 @@ def _create_match_setup(
     db.add(room)
     db.flush()
 
-    match = FifotecaMatch(edition_id=get_edition_id(db),
+    match = FifotecaMatch(
+        edition_id=get_edition_id(db),
         room_id=room.id,
         round_number=1,
         player1_id=player1.id,
@@ -3772,3 +3900,440 @@ def test_join_room_allows_participant_rejoin(
         assert content["round_number"] == room.round_number
     finally:
         _cleanup_match_setup(db, setup)
+
+
+# ============================================================================
+# Edition scoping of routes (design §6 / §9)
+# ============================================================================
+
+
+def _uid8() -> str:
+    return str(uuid.uuid4())[:8]
+
+
+def _create_fc27_league_and_team(db: Session) -> tuple[FifaLeague, FifaTeam]:
+    """Create a uniquely-named league + team in the non-current FC 27 edition."""
+    fc27_id = get_edition_id(db, "fc27")
+    uid = _uid8()
+    league = FifaLeague(
+        edition_id=fc27_id, name=f"FC27 League {uid}", country="England"
+    )
+    db.add(league)
+    db.flush()
+    team = FifaTeam(
+        edition_id=fc27_id,
+        name=f"FC27 Team {uid}",
+        league_id=league.id,
+        attack_rating=80,
+        midfield_rating=80,
+        defense_rating=80,
+        overall_rating=240,
+    )
+    db.add(team)
+    db.commit()
+    db.refresh(league)
+    db.refresh(team)
+    return league, team
+
+
+def test_read_leagues_defaults_to_current_edition(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    """GET /leagues with no params returns ONLY the current edition's leagues."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_league, _ = _create_fc27_league_and_team(db)
+
+    response = client.get(
+        f"{settings.API_V1_STR}/fifoteca/leagues/",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) >= 12  # fc26 seed
+    assert all(lg["edition_id"] == str(fc26_id) for lg in content)
+    assert fc27_league.id.hex not in {lg["id"].replace("-", "") for lg in content}
+
+
+def test_read_leagues_filters_by_edition_id_and_code(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    fc27_league, _ = _create_fc27_league_and_team(db)
+
+    for query in (f"edition_id={fc27_id}", "edition_code=fc27"):
+        response = client.get(
+            f"{settings.API_V1_STR}/fifoteca/leagues/?{query}",
+            headers=normal_user_token_headers,
+        )
+        assert response.status_code == 200
+        content = response.json()
+        assert [lg["id"] for lg in content] == [str(fc27_league.id)]
+        assert all(lg["edition_id"] == str(fc27_id) for lg in content)
+
+    # Explicit fc26 id excludes the fc27 league
+    response = client.get(
+        f"{settings.API_V1_STR}/fifoteca/leagues/?edition_id={fc26_id}",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 200
+    assert all(lg["edition_id"] == str(fc26_id) for lg in response.json())
+
+
+def test_read_leagues_unknown_edition_code_404(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    response = client.get(
+        f"{settings.API_V1_STR}/fifoteca/leagues/?edition_code=fc99",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 404
+
+
+def test_read_teams_defaults_to_current_edition(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    """GET /teams with no params returns ONLY the current edition's teams."""
+    fc26_id = get_edition_id(db, "fc26")
+    _, fc27_team = _create_fc27_league_and_team(db)
+
+    response = client.get(
+        f"{settings.API_V1_STR}/fifoteca/teams/",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert len(content) >= 273  # fc26 seed
+    assert all(t["edition_id"] == str(fc26_id) for t in content)
+    assert str(fc27_team.id) not in {t["id"] for t in content}
+
+
+def test_read_teams_filters_by_edition_code(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    fc27_id = get_edition_id(db, "fc27")
+    _, fc27_team = _create_fc27_league_and_team(db)
+
+    response = client.get(
+        f"{settings.API_V1_STR}/fifoteca/teams/?edition_code=fc27",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    assert [t["id"] for t in content] == [str(fc27_team.id)]
+    assert all(t["edition_id"] == str(fc27_id) for t in content)
+
+
+def test_read_editions_returns_editions_with_counts(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    response = client.get(
+        f"{settings.API_V1_STR}/fifoteca/editions/",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 200
+    content = response.json()
+    by_code = {edition["code"]: edition for edition in content}
+    assert {"fc26", "fc27"} <= set(by_code)
+
+    fc26 = by_code["fc26"]
+    assert fc26["is_current"] is True
+    assert fc26["season_year"] == 2026
+    assert fc26["league_count"] == 12
+    assert fc26["team_count"] == 273
+
+    fc27 = by_code["fc27"]
+    assert fc27["is_current"] is False
+    assert fc27["season_year"] == 2027
+    assert fc27["league_count"] == 0
+    assert fc27["team_count"] == 0
+
+    # Newest first (sort_order desc)
+    assert content[0]["code"] == "fc27"
+
+
+def test_read_editions_unauthorized(client: TestClient) -> None:
+    response = client.get(f"{settings.API_V1_STR}/fifoteca/editions/")
+    assert response.status_code == 401
+
+
+def test_create_room_pins_current_edition_by_default(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    """A room created with no edition_code gets the current edition (fc26)."""
+    fc26_id = get_edition_id(db, "fc26")
+    code: str | None = None
+    try:
+        profile = client.post(
+            f"{settings.API_V1_STR}/fifoteca/players/me",
+            headers=normal_user_token_headers,
+        )
+        assert profile.status_code == 200
+
+        response = client.post(
+            f"{settings.API_V1_STR}/fifoteca/rooms",
+            headers=normal_user_token_headers,
+        )
+        assert response.status_code == 200
+        code = response.json()["code"]
+
+        room = db.exec(select(FifotecaRoom).where(FifotecaRoom.code == code)).first()
+        assert room is not None
+        assert room.edition_id == fc26_id
+    finally:
+        if code is not None:
+            db.exec(delete(FifotecaRoom).where(FifotecaRoom.code == code))
+            db.commit()
+
+
+def test_create_room_accepts_edition_code(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    """An explicit edition_code pins the room to that edition."""
+    fc27_id = get_edition_id(db, "fc27")
+    code: str | None = None
+    try:
+        profile = client.post(
+            f"{settings.API_V1_STR}/fifoteca/players/me",
+            headers=normal_user_token_headers,
+        )
+        assert profile.status_code == 200
+
+        response = client.post(
+            f"{settings.API_V1_STR}/fifoteca/rooms?edition_code=fc27",
+            headers=normal_user_token_headers,
+        )
+        assert response.status_code == 200
+        code = response.json()["code"]
+
+        room = db.exec(select(FifotecaRoom).where(FifotecaRoom.code == code)).first()
+        assert room is not None
+        assert room.edition_id == fc27_id
+    finally:
+        if code is not None:
+            db.exec(delete(FifotecaRoom).where(FifotecaRoom.code == code))
+            db.commit()
+
+
+def test_create_room_unknown_edition_code_404(
+    client: TestClient, normal_user_token_headers: dict[str, str]
+) -> None:
+    profile = client.post(
+        f"{settings.API_V1_STR}/fifoteca/players/me",
+        headers=normal_user_token_headers,
+    )
+    assert profile.status_code == 200
+
+    response = client.post(
+        f"{settings.API_V1_STR}/fifoteca/rooms?edition_code=fc99",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 404
+
+
+def test_create_room_falls_back_to_default_edition_code(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    """With no is_current edition, new rooms use DEFAULT_EDITION_CODE (fc27)."""
+    fc27_id = get_edition_id(db, "fc27")
+    fc26 = db.exec(select(FifaEdition).where(FifaEdition.code == "fc26")).first()
+    assert fc26 is not None
+    code = None
+    try:
+        fc26.is_current = False
+        db.add(fc26)
+        db.commit()
+
+        profile = client.post(
+            f"{settings.API_V1_STR}/fifoteca/players/me",
+            headers=normal_user_token_headers,
+        )
+        assert profile.status_code == 200
+
+        response = client.post(
+            f"{settings.API_V1_STR}/fifoteca/rooms",
+            headers=normal_user_token_headers,
+        )
+        assert response.status_code == 200
+        code = response.json()["code"]
+
+        room = db.exec(select(FifotecaRoom).where(FifotecaRoom.code == code)).first()
+        assert room is not None
+        assert room.edition_id == fc27_id
+    finally:
+        if code is not None:
+            db.exec(delete(FifotecaRoom).where(FifotecaRoom.code == code))
+        fc26_row = db.exec(
+            select(FifaEdition).where(FifaEdition.code == "fc26")
+        ).first()
+        if fc26_row is not None:
+            fc26_row.is_current = True
+            db.add(fc26_row)
+        db.commit()
+
+
+def test_list_matches_filters_by_edition(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    """History/analytics: no filter = all-time, edition filter narrows it."""
+    setup = _create_match_setup(db, room_code="EDFIL1", league_name="Edition League")
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+
+    # Add an FC 27 manual match between the same two players
+    fc27_league = FifaLeague(
+        edition_id=fc27_id, name="FC27 Edition League", country="England"
+    )
+    db.add(fc27_league)
+    db.flush()
+    fc27_team1 = FifaTeam(
+        edition_id=fc27_id,
+        name="FC27 Team A",
+        league_id=fc27_league.id,
+        attack_rating=80,
+        midfield_rating=80,
+        defense_rating=80,
+        overall_rating=240,
+    )
+    fc27_team2 = FifaTeam(
+        edition_id=fc27_id,
+        name="FC27 Team B",
+        league_id=fc27_league.id,
+        attack_rating=81,
+        midfield_rating=81,
+        defense_rating=81,
+        overall_rating=243,
+    )
+    db.add(fc27_team1)
+    db.add(fc27_team2)
+    db.flush()
+    fc27_match = FifotecaMatch(
+        edition_id=fc27_id,
+        room_id=None,
+        round_number=1,
+        player1_id=setup["player1"].id,
+        player2_id=setup["player2"].id,
+        player1_team_id=fc27_team1.id,
+        player2_team_id=fc27_team2.id,
+        player1_score=2,
+        player2_score=1,
+        rating_difference=3,
+        confirmed=True,
+    )
+    db.add(fc27_match)
+    db.commit()
+
+    try:
+        # No filter -> all-time (both matches)
+        all_response = client.get(
+            f"{settings.API_V1_STR}/fifoteca/matches",
+            headers=normal_user_token_headers,
+        )
+        assert all_response.status_code == 200
+        all_ids = {m["id"] for m in all_response.json()["data"]}
+        assert {str(setup["match"].id), str(fc27_match.id)} <= all_ids
+
+        # FC 26 filter -> only the room match
+        fc26_response = client.get(
+            f"{settings.API_V1_STR}/fifoteca/matches?edition_code=fc26",
+            headers=normal_user_token_headers,
+        )
+        assert fc26_response.status_code == 200
+        fc26_ids = {m["id"] for m in fc26_response.json()["data"]}
+        assert str(setup["match"].id) in fc26_ids
+        assert str(fc27_match.id) not in fc26_ids
+
+        # FC 27 filter (by id) -> only the manual match
+        fc27_response = client.get(
+            f"{settings.API_V1_STR}/fifoteca/matches?edition_id={fc27_id}",
+            headers=normal_user_token_headers,
+        )
+        assert fc27_response.status_code == 200
+        fc27_ids = {m["id"] for m in fc27_response.json()["data"]}
+        assert fc27_ids == {str(fc27_match.id)}
+        assert fc26_id != fc27_id
+    finally:
+        db.exec(delete(FifotecaMatch).where(FifotecaMatch.id == fc27_match.id))
+        db.exec(delete(FifaTeam).where(FifaTeam.id.in_([fc27_team1.id, fc27_team2.id])))  # type: ignore[attr-defined]
+        db.exec(delete(FifaLeague).where(FifaLeague.id == fc27_league.id))
+        db.commit()
+        _cleanup_match_setup(db, setup)
+
+
+def test_list_matches_exposes_edition_fields(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    """History rows carry edition_id/code/name (design §6, frontend column)."""
+    setup = _create_match_setup(db, room_code="EDHIST", league_name="History League")
+    fc26_id = get_edition_id(db, "fc26")
+
+    try:
+        response = client.get(
+            f"{settings.API_V1_STR}/fifoteca/matches",
+            headers=normal_user_token_headers,
+        )
+        assert response.status_code == 200
+        row = next(
+            m for m in response.json()["data"] if m["id"] == str(setup["match"].id)
+        )
+        assert row["edition_id"] == str(fc26_id)
+        assert row["edition_code"] == "fc26"
+        assert row["edition_name"] == "EA Sports FC 26"
+    finally:
+        _cleanup_match_setup(db, setup)
+
+
+def test_get_room_exposes_edition_fields(
+    client: TestClient, normal_user_token_headers: dict[str, str], db: Session
+) -> None:
+    """The lobby snapshot must tell the client which edition the room is on."""
+    profile = client.post(
+        f"{settings.API_V1_STR}/fifoteca/players/me",
+        headers=normal_user_token_headers,
+    )
+    assert profile.status_code == 200
+
+    created = client.post(
+        f"{settings.API_V1_STR}/fifoteca/rooms",
+        headers=normal_user_token_headers,
+    )
+    assert created.status_code == 200
+    code = created.json()["code"]
+    try:
+        response = client.get(f"{settings.API_V1_STR}/fifoteca/rooms/{code}")
+        assert response.status_code == 200
+        content = response.json()
+        assert content["edition_id"] == created.json()["edition_id"]
+        assert content["edition_code"] == "fc26"
+        assert content["edition_name"] == "EA Sports FC 26"
+    finally:
+        db.exec(delete(FifotecaRoom).where(FifotecaRoom.code == code))
+        db.commit()
+
+
+def test_read_teams_by_league_id_resolves_the_leagues_edition(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+    db: Session,
+) -> None:
+    """A league id pins the edition even when the current edition rolled over.
+
+    The match-detail page reads `?league_id=` for matches that may belong to a
+    past edition; the default (current) edition filter must not hide them.
+    """
+    fc27_league, fc27_team = _create_fc27_league_and_team(db)
+
+    response = client.get(
+        f"{settings.API_V1_STR}/fifoteca/teams/?league_id={fc27_league.id}",
+        headers=normal_user_token_headers,
+    )
+    assert response.status_code == 200
+    assert [t["id"] for t in response.json()] == [str(fc27_team.id)]

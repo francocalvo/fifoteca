@@ -1,9 +1,10 @@
 """Tests for SpinService core game logic."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlmodel import Session
+from sqlmodel import Session, col, delete
 
 from app.core.security import get_password_hash
 from app.models import (
@@ -23,7 +24,9 @@ from tests.utils.fifoteca import get_edition_id
 @pytest.fixture
 def league(db: Session) -> FifaLeague:
     """Create a test league."""
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test Premier SS", country="England")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test Premier SS", country="England"
+    )
     db.add(league)
     db.commit()
     db.refresh(league)
@@ -33,7 +36,9 @@ def league(db: Session) -> FifaLeague:
 @pytest.fixture
 def league2(db: Session) -> FifaLeague:
     """Create a second test league."""
-    league = FifaLeague(edition_id=get_edition_id(db), name="Test La Liga SS", country="Spain")
+    league = FifaLeague(
+        edition_id=get_edition_id(db), name="Test La Liga SS", country="Spain"
+    )
     db.add(league)
     db.commit()
     db.refresh(league)
@@ -43,7 +48,8 @@ def league2(db: Session) -> FifaLeague:
 @pytest.fixture
 def team1(db: Session, league: FifaLeague) -> FifaTeam:
     """Create a test team."""
-    team = FifaTeam(edition_id=league.edition_id,
+    team = FifaTeam(
+        edition_id=league.edition_id,
         name="Arsenal",
         league_id=league.id,
         attack_rating=85,
@@ -60,7 +66,8 @@ def team1(db: Session, league: FifaLeague) -> FifaTeam:
 @pytest.fixture
 def team2(db: Session, league: FifaLeague) -> FifaTeam:
     """Create a second test team."""
-    team = FifaTeam(edition_id=league.edition_id,
+    team = FifaTeam(
+        edition_id=league.edition_id,
         name="Chelsea",
         league_id=league.id,
         attack_rating=84,
@@ -119,7 +126,8 @@ def player2(db: Session) -> FifotecaPlayer:
 @pytest.fixture
 def room(db: Session, player: FifotecaPlayer) -> FifotecaRoom:
     """Create a test room in spinning leagues phase."""
-    room = FifotecaRoom(edition_id=get_edition_id(db),
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db),
         code="ABC123",
         status=RoomStatus.SPINNING_LEAGUES,
         player1_id=player.id,
@@ -555,7 +563,8 @@ def test_superspin_selects_team_within_rating_range(
     # Create teams with ratings 85, 90, 95, 100
     teams = []
     for rating in [85, 90, 95, 100]:
-        team = FifaTeam(edition_id=league.edition_id,
+        team = FifaTeam(
+            edition_id=league.edition_id,
             name=f"Team {rating}",
             league_id=league.id,
             attack_rating=rating,
@@ -589,7 +598,8 @@ def test_superspin_rejects_when_no_teams_in_range(
     # Create teams with ratings 50, 55 (outside ±5 of 100)
     teams = []
     for rating in [50, 55]:
-        team = FifaTeam(edition_id=league.edition_id,
+        team = FifaTeam(
+            edition_id=league.edition_id,
             name=f"Team {rating}",
             league_id=league.id,
             attack_rating=rating,
@@ -637,7 +647,8 @@ def test_parity_spin_uses_same_league_first(
 
     # Create teams in same league within range
     for rating in [70, 75, 80]:
-        team = FifaTeam(edition_id=league.edition_id,
+        team = FifaTeam(
+            edition_id=league.edition_id,
             name=f"Same League Team {rating}",
             league_id=league.id,
             attack_rating=rating,
@@ -649,7 +660,8 @@ def test_parity_spin_uses_same_league_first(
 
     # Create teams in other league within range
     for rating in [70, 75, 80]:
-        team = FifaTeam(edition_id=get_edition_id(db),
+        team = FifaTeam(
+            edition_id=get_edition_id(db),
             name=f"Other League Team {rating}",
             league_id=league2.id,
             attack_rating=rating,
@@ -683,7 +695,8 @@ def test_parity_spin_falls_back_to_all_leagues(
     db.commit()
 
     # Create teams in same league OUTSIDE range
-    team_outside = FifaTeam(edition_id=league.edition_id,
+    team_outside = FifaTeam(
+        edition_id=league.edition_id,
         name="Same League Team Outside Range",
         league_id=league.id,
         attack_rating=10,
@@ -695,7 +708,8 @@ def test_parity_spin_falls_back_to_all_leagues(
 
     # Create teams in other league WITHIN range
     for rating in [70, 75, 80]:
-        team = FifaTeam(edition_id=get_edition_id(db),
+        team = FifaTeam(
+            edition_id=get_edition_id(db),
             name=f"Other League Team {rating}",
             league_id=league2.id,
             attack_rating=rating,
@@ -729,7 +743,8 @@ def test_parity_spin_rejects_when_no_teams_in_range(
     db.commit()
 
     # Create teams with ratings way outside the range
-    team = FifaTeam(edition_id=league.edition_id,
+    team = FifaTeam(
+        edition_id=league.edition_id,
         name="Team Outside Range",
         league_id=league.id,
         attack_rating=10,
@@ -875,3 +890,334 @@ def test_superspin_excludes_teams_used_in_round(
     assert result["team"].overall_rating in range(246, 257)
     # The superspin result is recorded in the player's used history
     assert str(result["team"].id) in player_state.used_team_ids
+
+
+# ============================================================================
+# Edition scoping (design §9): a room pinned to one edition never spins
+# another edition's leagues or teams.
+# ============================================================================
+
+
+def _wipe_edition_reference_data(db: Session, edition_id: uuid.UUID) -> None:
+    """Delete all reference data of one edition (teardown re-seeds fc26)."""
+    db.exec(delete(FifaTeam).where(col(FifaTeam.edition_id) == edition_id))
+    db.exec(delete(FifaLeague).where(col(FifaLeague.edition_id) == edition_id))
+    db.commit()
+
+
+def _make_team(
+    db: Session, league: FifaLeague, name: str, overall_rating: int
+) -> FifaTeam:
+    team = FifaTeam(
+        edition_id=league.edition_id,
+        name=name,
+        league_id=league.id,
+        attack_rating=overall_rating // 3,
+        midfield_rating=overall_rating // 3,
+        defense_rating=overall_rating // 3,
+        overall_rating=overall_rating,
+    )
+    db.add(team)
+    db.commit()
+    db.refresh(team)
+    return team
+
+
+def _new_room_for_edition(
+    db: Session, player: FifotecaPlayer, edition_code: str, code: str
+) -> FifotecaRoom:
+    room = FifotecaRoom(
+        edition_id=get_edition_id(db, edition_code),
+        code=code,
+        status=RoomStatus.SPINNING_LEAGUES,
+        player1_id=player.id,
+        expires_at=datetime.now(UTC) + timedelta(hours=1),
+    )
+    db.add(room)
+    db.commit()
+    db.refresh(room)
+    return room
+
+
+def _reset_league_spin_state(db: Session, state: FifotecaPlayerState) -> None:
+    state.league_spins_remaining = 3
+    state.league_locked = False
+    state.phase = PlayerSpinPhase.LEAGUE_SPINNING
+    state.used_league_ids = []
+    db.add(state)
+    db.commit()
+
+
+def _reset_special_spin_state(db: Session, state: FifotecaPlayerState) -> None:
+    state.team_locked = False
+    state.superspin_used = False
+    state.parity_spin_used = False
+    state.used_team_ids = []
+    state.used_league_ids = []
+    state.current_team_id = None
+    state.current_league_id = None
+    state.phase = PlayerSpinPhase.TEAM_SPINNING
+    db.add(state)
+    db.commit()
+
+
+def test_spin_league_only_draws_from_room_edition_fc26(
+    db: Session,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """An FC 26 room never draws an FC 27 league, even with 10 spins."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    fc26_league = FifaLeague(edition_id=fc26_id, name="FC26 Only", country="England")
+    fc27_league = FifaLeague(edition_id=fc27_id, name="FC27 Only", country="England")
+    db.add(fc26_league)
+    db.add(fc27_league)
+    db.commit()
+
+    for _ in range(10):
+        _reset_league_spin_state(db, player_state)
+        result = SpinService.spin_league(db, player_state)
+        assert result["league"].id == fc26_league.id
+        assert result["league"].id != fc27_league.id
+        assert result["league"].edition_id == fc26_id
+
+
+def test_spin_league_only_draws_from_room_edition_fc27(
+    db: Session,
+    player: FifotecaPlayer,
+) -> None:
+    """An FC 27 room never draws an FC 26 league."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    fc26_league = FifaLeague(edition_id=fc26_id, name="FC26 Only", country="England")
+    fc27_league = FifaLeague(edition_id=fc27_id, name="FC27 Only", country="England")
+    db.add(fc26_league)
+    db.add(fc27_league)
+    db.commit()
+
+    room = _new_room_for_edition(db, player, "fc27", "FC27RM")
+    state = FifotecaPlayerState(
+        room_id=room.id,
+        player_id=player.id,
+        round_number=1,
+        phase=PlayerSpinPhase.LEAGUE_SPINNING,
+        league_spins_remaining=3,
+        team_spins_remaining=3,
+    )
+    db.add(state)
+    db.commit()
+    db.refresh(state)
+
+    for _ in range(10):
+        _reset_league_spin_state(db, state)
+        result = SpinService.spin_league(db, state)
+        assert result["league"].id == fc27_league.id
+        assert result["league"].edition_id == fc27_id
+
+
+def test_spin_league_excludes_not_spin_eligible_leagues(
+    db: Session,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """Leagues curated out via is_spin_eligible never come up in spins."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    eligible = FifaLeague(edition_id=fc26_id, name="Eligible", country="England")
+    ineligible = FifaLeague(
+        edition_id=fc26_id,
+        name="Curated Out",
+        country="England",
+        is_spin_eligible=False,
+    )
+    db.add(eligible)
+    db.add(ineligible)
+    db.commit()
+
+    for _ in range(10):
+        _reset_league_spin_state(db, player_state)
+        result = SpinService.spin_league(db, player_state)
+        assert result["league"].id == eligible.id
+
+
+def test_spin_league_raises_when_only_ineligible_leagues_exist(
+    db: Session,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """No spin-eligible league in the room's edition -> ValueError."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    db.add(
+        FifaLeague(
+            edition_id=fc26_id,
+            name="Curated Out",
+            country="England",
+            is_spin_eligible=False,
+        )
+    )
+    # An eligible league in the OTHER edition must not rescue the spin.
+    db.add(FifaLeague(edition_id=fc27_id, name="FC27 Eligible", country="England"))
+    db.commit()
+
+    with pytest.raises(ValueError, match="No leagues available"):
+        SpinService.spin_league(db, player_state)
+
+
+def test_spin_team_ignores_team_from_other_edition(
+    db: Session,
+    league: FifaLeague,
+    team1: FifaTeam,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """Defense-in-depth: even a stray cross-edition team in the league is
+    never returned by spin_team."""
+    fc27_id = get_edition_id(db, "fc27")
+    stray = FifaTeam(
+        edition_id=fc27_id,
+        name="Stray FC27 Team",
+        league_id=league.id,  # corrupt/stale league pointer
+        attack_rating=90,
+        midfield_rating=90,
+        defense_rating=90,
+        overall_rating=270,
+    )
+    db.add(stray)
+    db.commit()
+
+    player_state.league_locked = True
+    player_state.current_league_id = league.id
+    player_state.phase = PlayerSpinPhase.TEAM_SPINNING
+    db.add(player_state)
+    db.commit()
+
+    for _ in range(10):
+        player_state.team_spins_remaining = 3
+        player_state.team_locked = False
+        player_state.used_team_ids = []
+        db.add(player_state)
+        db.commit()
+
+        result = SpinService.spin_team(db, player_state)
+        assert result["team"].id == team1.id
+        assert result["team"].id != stray.id
+        assert result["team"].edition_id == league.edition_id
+
+
+def test_superspin_only_selects_teams_from_room_edition(
+    db: Session,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """Superspin scans only the room's edition (identical ratings in both)."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    fc26_league = FifaLeague(edition_id=fc26_id, name="FC26 L", country="England")
+    fc27_league = FifaLeague(edition_id=fc27_id, name="FC27 L", country="England")
+    db.add(fc26_league)
+    db.add(fc27_league)
+    db.commit()
+    fc26_team = _make_team(db, fc26_league, "FC26 Team", 250)
+    fc27_team = _make_team(db, fc27_league, "FC27 Team", 250)
+
+    for _ in range(10):
+        _reset_special_spin_state(db, player_state)
+        result = SpinService.execute_superspin(db, player_state, 250)
+        assert result["team"].id == fc26_team.id
+        assert result["team"].id != fc27_team.id
+        assert result["team"].edition_id == fc26_id
+
+
+def test_superspin_rejects_when_only_other_edition_has_teams(
+    db: Session,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """A qualifying FC 27 team must not satisfy an FC 26 room's superspin."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    fc26_league = FifaLeague(edition_id=fc26_id, name="FC26 L", country="England")
+    fc27_league = FifaLeague(edition_id=fc27_id, name="FC27 L", country="England")
+    db.add(fc26_league)
+    db.add(fc27_league)
+    db.commit()
+    _make_team(db, fc26_league, "FC26 Low", 100)
+    _make_team(db, fc27_league, "FC27 In Range", 250)
+
+    with pytest.raises(SpecialSpinError, match="No teams found within ±5"):
+        SpinService.execute_superspin(db, player_state, 250)
+
+
+def test_parity_spin_fallback_only_scans_room_edition(
+    db: Session,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """Parity fallback never crosses into another edition."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    fc26_league = FifaLeague(edition_id=fc26_id, name="FC26 L", country="England")
+    fc27_league = FifaLeague(edition_id=fc27_id, name="FC27 L", country="England")
+    db.add(fc26_league)
+    db.add(fc27_league)
+    db.commit()
+    _make_team(db, fc26_league, "FC26 Low", 100)
+    fc27_team = _make_team(db, fc27_league, "FC27 In Range", 250)
+
+    player_state.current_league_id = fc26_league.id
+    db.add(player_state)
+    db.commit()
+
+    # Same-league has no in-range team; the cross-league fallback must scan
+    # only FC 26, where nothing is in range either.
+    with pytest.raises(SpecialSpinError, match="No teams found within ±29"):
+        SpinService.execute_parity_spin(db, player_state, 250)
+
+    assert player_state.current_team_id != fc27_team.id
+
+
+def test_parity_spin_fallback_selects_room_edition_team(
+    db: Session,
+    player_state: FifotecaPlayerState,
+) -> None:
+    """Parity fallback picks the FC 26 team when both editions have one."""
+    fc26_id = get_edition_id(db, "fc26")
+    fc27_id = get_edition_id(db, "fc27")
+    _wipe_edition_reference_data(db, fc26_id)
+    _wipe_edition_reference_data(db, fc27_id)
+
+    fc26_league = FifaLeague(edition_id=fc26_id, name="FC26 L", country="England")
+    fc27_league = FifaLeague(edition_id=fc27_id, name="FC27 L", country="England")
+    db.add(fc26_league)
+    db.add(fc27_league)
+    db.commit()
+    fc26_team = _make_team(db, fc26_league, "FC26 Team", 250)
+    fc27_team = _make_team(db, fc27_league, "FC27 Team", 250)
+
+    player_state.current_league_id = None
+    db.add(player_state)
+    db.commit()
+
+    for _ in range(10):
+        _reset_special_spin_state(db, player_state)
+        result = SpinService.execute_parity_spin(db, player_state, 250)
+        assert result["was_fallback"] is True
+        assert result["team"].id == fc26_team.id
+        assert result["team"].id != fc27_team.id
+        assert result["team"].edition_id == fc26_id

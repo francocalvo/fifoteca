@@ -64,7 +64,8 @@ class TestWebSocketConnection:
         db.refresh(player)
 
         # Create room
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="ABC123",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -198,7 +199,8 @@ class TestWebSocketConnection:
         db.refresh(player)
 
         # Create expired room
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="EXP123",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -267,7 +269,8 @@ class TestWebSocketConnection:
         db.refresh(player2)
 
         # Create room for player1 only
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="ONLYP1",
             status=RoomStatus.WAITING,
             player1_id=player1.id,
@@ -336,7 +339,8 @@ class TestWebSocketConnection:
         db.refresh(player2)
 
         # Create room with both players
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="TWOPLY",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -431,7 +435,8 @@ class TestWebSocketConnection:
         db.refresh(player2)
 
         # Create room with both players
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="DISCON",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -509,7 +514,8 @@ class TestWebSocketConnection:
         db.commit()
         db.refresh(player)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="PING01",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -570,7 +576,8 @@ class TestWebSocketConnection:
 
         # Create room with 5 minutes remaining (will be refreshed to 60 on connect)
         initial_expiry = datetime.now(UTC) + timedelta(minutes=5)
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="EXPREF",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -633,7 +640,8 @@ class TestWebSocketConnection:
 
         # Create room with 5 minutes remaining
         initial_expiry = datetime.now(UTC) + timedelta(minutes=5)
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="MSGEXP",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -706,7 +714,8 @@ class TestGameService:
         db.commit()
         db.refresh(player)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="SNAP01",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player.id,
@@ -779,7 +788,8 @@ class TestGameService:
         db.commit()
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="SNAP02",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -880,7 +890,8 @@ class TestGameService:
         db.add(player)
         db.commit()
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="EXP999",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -920,7 +931,8 @@ class TestGameService:
         db.add(player)
         db.commit()
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="EXPMRK",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -992,14 +1004,19 @@ class TestWebSocketGameFlow:
         # Create leagues for spinning
         from app.models import FifaLeague
 
-        league1 = FifaLeague(edition_id=get_edition_id(db), name="Flow League 1", country="Country 1")
-        league2 = FifaLeague(edition_id=get_edition_id(db), name="Flow League 2", country="Country 2")
+        league1 = FifaLeague(
+            edition_id=get_edition_id(db), name="Flow League 1", country="Country 1"
+        )
+        league2 = FifaLeague(
+            edition_id=get_edition_id(db), name="Flow League 2", country="Country 2"
+        )
         db.add(league1)
         db.add(league2)
         db.commit()
 
         # Create room in SPINNING_LEAGUES phase
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="FLOW01",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -1135,14 +1152,19 @@ class TestWebSocketGameFlow:
         # Create leagues for spinning
         from app.models import FifaLeague
 
-        league1 = FifaLeague(edition_id=get_edition_id(db), name="Wrong League 1", country="Country 1")
-        league2 = FifaLeague(edition_id=get_edition_id(db), name="Wrong League 2", country="Country 2")
+        league1 = FifaLeague(
+            edition_id=get_edition_id(db), name="Wrong League 1", country="Country 1"
+        )
+        league2 = FifaLeague(
+            edition_id=get_edition_id(db), name="Wrong League 2", country="Country 2"
+        )
         db.add(league1)
         db.add(league2)
         db.commit()
 
         # Create room with player 1's turn
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="WRONGT",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -1259,7 +1281,8 @@ class TestWebSocketGameFlow:
         db.refresh(player2)
 
         # Create room
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="PHASE1",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -1276,8 +1299,12 @@ class TestWebSocketGameFlow:
         # Create leagues for spinning
         from app.models import FifaLeague
 
-        league1 = FifaLeague(edition_id=get_edition_id(db), name="Phase League 1", country="Country 1")
-        league2 = FifaLeague(edition_id=get_edition_id(db), name="Phase League 2", country="Country 2")
+        league1 = FifaLeague(
+            edition_id=get_edition_id(db), name="Phase League 1", country="Country 1"
+        )
+        league2 = FifaLeague(
+            edition_id=get_edition_id(db), name="Phase League 2", country="Country 2"
+        )
         db.add(league1)
         db.add(league2)
         db.commit()
@@ -1412,7 +1439,8 @@ class TestWebSocketGameFlow:
         # Create a league for team spinning
         from app.models import FifaLeague, FifaTeam
 
-        league = FifaLeague(edition_id=get_edition_id(db),
+        league = FifaLeague(
+            edition_id=get_edition_id(db),
             name="Test League",
             country="Test Country",
         )
@@ -1421,7 +1449,8 @@ class TestWebSocketGameFlow:
         db.refresh(league)
 
         # Create teams for the league
-        team1 = FifaTeam(edition_id=league.edition_id,
+        team1 = FifaTeam(
+            edition_id=league.edition_id,
             name="Team 1",
             league_id=league.id,
             attack_rating=80,
@@ -1429,7 +1458,8 @@ class TestWebSocketGameFlow:
             defense_rating=78,
             overall_rating=78,
         )
-        team2 = FifaTeam(edition_id=league.edition_id,
+        team2 = FifaTeam(
+            edition_id=league.edition_id,
             name="Team 2",
             league_id=league.id,
             attack_rating=82,
@@ -1442,7 +1472,8 @@ class TestWebSocketGameFlow:
         db.commit()
 
         # Create room in SPINNING_TEAMS phase
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="TEAM01",
             status=RoomStatus.SPINNING_TEAMS,
             player1_id=player1.id,
@@ -1559,7 +1590,8 @@ class TestWebSocketGameFlow:
         db.refresh(player2)
 
         # Create room
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="LOCK01",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -1658,7 +1690,8 @@ class TestWebSocketGameFlow:
         db.refresh(player)
 
         # Create room in SPINNING_LEAGUES phase
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="INVALI",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player.id,
@@ -1723,7 +1756,8 @@ class TestWebSocketGameFlow:
         db.refresh(player)
 
         # Create room
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="UNKNO",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player.id,
@@ -1788,7 +1822,8 @@ class TestWebSocketGameFlow:
         db.refresh(player)
 
         # Create room
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="PING02",
             status=RoomStatus.WAITING,
             player1_id=player.id,
@@ -1871,7 +1906,8 @@ class TestPlayAgainAndLeaveRoom:
         db.refresh(player2)
 
         # Create room
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S11A01",
             status=RoomStatus.COMPLETED,
             player1_id=player1.id,
@@ -1885,12 +1921,15 @@ class TestPlayAgainAndLeaveRoom:
         # Create completed match for round 1
         from app.models import FifaLeague, FifaTeam, FifotecaMatch
 
-        league = FifaLeague(edition_id=get_edition_id(db), name="S11 League", country="Test")
+        league = FifaLeague(
+            edition_id=get_edition_id(db), name="S11 League", country="Test"
+        )
         db.add(league)
         db.commit()
         db.refresh(league)
 
-        team1 = FifaTeam(edition_id=league.edition_id,
+        team1 = FifaTeam(
+            edition_id=league.edition_id,
             name="S11 Team 1",
             league_id=league.id,
             attack_rating=85,
@@ -1898,7 +1937,8 @@ class TestPlayAgainAndLeaveRoom:
             defense_rating=82,
             overall_rating=250,
         )
-        team2 = FifaTeam(edition_id=league.edition_id,
+        team2 = FifaTeam(
+            edition_id=league.edition_id,
             name="S11 Team 2",
             league_id=league.id,
             attack_rating=84,
@@ -1910,7 +1950,8 @@ class TestPlayAgainAndLeaveRoom:
         db.add(team2)
         db.commit()
 
-        match = FifotecaMatch(edition_id=get_edition_id(db),
+        match = FifotecaMatch(
+            edition_id=get_edition_id(db),
             room_id=room.id,
             round_number=1,
             player1_id=player1.id,
@@ -2046,7 +2087,8 @@ class TestPlayAgainAndLeaveRoom:
         db.refresh(player1)
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S11L01",
             status=RoomStatus.WAITING,
             player1_id=player1.id,
@@ -2145,7 +2187,8 @@ class TestPlayAgainAndLeaveRoom:
         db.refresh(player1)
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S11B01",
             status=RoomStatus.WAITING,
             player1_id=player1.id,
@@ -2244,7 +2287,8 @@ class TestPlayAgainAndLeaveRoom:
         db.refresh(player2)
 
         # Create room in WAITING status (not COMPLETED)
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S11IV1",
             status=RoomStatus.WAITING,
             player1_id=player1.id,
@@ -2335,7 +2379,8 @@ class TestMutualSuperspin:
         db.refresh(player1)
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S12P01",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -2440,7 +2485,8 @@ class TestMutualSuperspin:
         db.refresh(player1)
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S12A01",
             status=RoomStatus.SPINNING_TEAMS,
             player1_id=player1.id,
@@ -2568,7 +2614,8 @@ class TestMutualSuperspin:
         db.refresh(player1)
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S12D01",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -2672,7 +2719,8 @@ class TestMutualSuperspin:
         db.refresh(player1)
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S12S01",
             status=RoomStatus.SPINNING_LEAGUES,
             player1_id=player1.id,
@@ -2763,7 +2811,8 @@ class TestMutualSuperspin:
         db.refresh(player1)
         db.refresh(player2)
 
-        room = FifotecaRoom(edition_id=get_edition_id(db),
+        room = FifotecaRoom(
+            edition_id=get_edition_id(db),
             code="S12PH1",
             status=RoomStatus.RATING_REVIEW,  # Not a spin phase
             player1_id=player1.id,
@@ -2817,3 +2866,80 @@ class TestMutualSuperspin:
             assert error["type"] == "error"
             assert error["payload"]["code"] == "INVALID_ACTION"
             assert "spin phases" in error["payload"]["message"].lower()
+
+
+class TestSpinInEditionWithoutReferenceData:
+    """An edition with no leagues must error, not kill the room socket."""
+
+    def test_spin_league_with_no_leagues_returns_error_and_keeps_socket(
+        self, ws_client: TestClient, db: Session
+    ) -> None:
+        """FC 27 is seeded empty before ingest: spinning there reports an error.
+
+        Regression: the `ValueError("No leagues available")` from SpinService
+        escaped `_handle_game_action`, tearing down the WebSocket and dropping
+        both players out of the room.
+        """
+        fc27_id = get_edition_id(db, "fc27")
+        user = User(
+            email="emptyed@example.com",
+            display_name="Empty Edition",
+            full_name="Empty Edition",
+            hashed_password="hashed",
+            is_active=True,
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        player = FifotecaPlayer(
+            user_id=user.id,
+            display_name="Empty Edition",
+        )
+        db.add(player)
+        db.commit()
+        db.refresh(player)
+
+        room = FifotecaRoom(
+            edition_id=fc27_id,  # no leagues ingested for fc27
+            code="EMPTY1",
+            status=RoomStatus.SPINNING_LEAGUES,
+            player1_id=player.id,
+            current_turn_player_id=player.id,
+            first_player_id=player.id,
+            round_number=1,
+            expires_at=datetime.now(UTC) + timedelta(minutes=60),
+        )
+        db.add(room)
+        db.commit()
+        db.refresh(room)
+
+        state = FifotecaPlayerState(
+            room_id=room.id,
+            player_id=player.id,
+            round_number=1,
+            phase=PlayerSpinPhase.LEAGUE_SPINNING,
+            league_spins_remaining=3,
+            team_spins_remaining=3,
+        )
+        db.add(state)
+        db.commit()
+
+        token = create_access_token(user.id, timedelta(minutes=30))
+
+        with ws_client.websocket_connect(
+            f"/api/v1/fifoteca/ws/{room.code}?token={token}"
+        ) as websocket:
+            websocket.receive_json()  # state_sync
+
+            websocket.send_json({"type": "spin_league", "payload": {}})
+            error = websocket.receive_json()
+            assert error["type"] == "error"
+            assert error["payload"]["code"] == "GAME_ACTION_ERROR"
+            assert "no leagues" in error["payload"]["message"].lower()
+
+            # The socket is still alive: a follow-up action gets an answer
+            # instead of a disconnect.
+            websocket.send_json({"type": "spin_league", "payload": {}})
+            second = websocket.receive_json()
+            assert second["type"] == "error"

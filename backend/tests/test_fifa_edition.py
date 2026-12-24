@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, delete, select
 
+from app.core.config import settings
 from app.core.db import init_db
 from app.models import FifaEdition, FifaLeague, FifaTeam
 from tests.utils.fifoteca import get_edition_id
@@ -40,9 +41,7 @@ def _team_count(session: Session, edition_id: uuid.UUID) -> int:
 
 def _wipe_reference_data(session: Session, edition_id: uuid.UUID) -> None:
     session.execute(delete(FifaTeam).where(col(FifaTeam.edition_id) == edition_id))
-    session.execute(
-        delete(FifaLeague).where(col(FifaLeague.edition_id) == edition_id)
-    )
+    session.execute(delete(FifaLeague).where(col(FifaLeague.edition_id) == edition_id))
     session.commit()
 
 
@@ -152,9 +151,7 @@ def test_same_league_name_across_editions_is_allowed(
 ) -> None:
     """The same league name must be storable once per edition."""
     fc26_id = get_edition_id(db)
-    db.add(
-        FifaLeague(edition_id=fc26_id, name="Test Unique League", country="England")
-    )
+    db.add(FifaLeague(edition_id=fc26_id, name="Test Unique League", country="England"))
     db.add(
         FifaLeague(
             edition_id=spare_edition.id,
@@ -192,9 +189,7 @@ def test_deleting_an_edition_with_leagues_is_restricted(
     # Core DELETE bypasses the ORM unit of work, so this exercises the database
     # level ON DELETE RESTRICT rather than SQLAlchemy's own FK handling.
     with pytest.raises(IntegrityError):
-        db.execute(
-            delete(FifaEdition).where(col(FifaEdition.id) == spare_edition.id)
-        )
+        db.execute(delete(FifaEdition).where(col(FifaEdition.id) == spare_edition.id))
         db.commit()
     db.rollback()
 
@@ -277,3 +272,77 @@ def test_init_db_is_not_confused_by_fc27_leagues_sharing_fc26_names(
     # fc27 is untouched by the FC 26 seed.
     assert _league_count(db, fc27.id) == 3
     assert _team_count(db, fc27.id) == 0
+
+
+# ---------------------------------------------------------------------------
+# Default edition resolution + DEFAULT_EDITION_CODE fallback (design §6)
+# ---------------------------------------------------------------------------
+
+
+def _set_current(session: Session, code: str | None) -> None:
+    """Mark exactly one edition as current (None clears all)."""
+    editions = session.exec(select(FifaEdition)).all()
+    for edition in editions:
+        edition.is_current = edition.code == code
+        session.add(edition)
+    session.commit()
+
+
+def test_resolve_default_edition_prefers_the_current_edition(db: Session) -> None:
+    from app.services.edition_service import resolve_default_edition
+
+    assert resolve_default_edition(db).code == "fc26"
+
+
+def test_resolve_default_edition_falls_back_to_default_edition_code(
+    db: Session,
+) -> None:
+    """With no is_current row, settings.DEFAULT_EDITION_CODE is the fallback."""
+    from app.services.edition_service import resolve_default_edition
+
+    try:
+        _set_current(db, None)
+        assert settings.DEFAULT_EDITION_CODE == "fc27"
+        assert resolve_default_edition(db).code == "fc27"
+    finally:
+        _set_current(db, "fc26")
+
+
+def test_resolve_default_edition_raises_500_when_fallback_missing(
+    db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fastapi import HTTPException
+
+    from app.services.edition_service import resolve_default_edition
+
+    monkeypatch.setattr(settings, "DEFAULT_EDITION_CODE", "fc99")
+    try:
+        _set_current(db, None)
+        with pytest.raises(HTTPException) as exc_info:
+            resolve_default_edition(db)
+        assert exc_info.value.status_code == 500
+        assert "fc99" in str(exc_info.value.detail)
+    finally:
+        _set_current(db, "fc26")
+
+
+def test_resolve_edition_by_id_and_code(db: Session) -> None:
+    from fastapi import HTTPException
+
+    from app.services.edition_service import resolve_edition
+
+    fc27_id = get_edition_id(db, "fc27")
+
+    # No args -> current edition (fc26)
+    assert resolve_edition(db).code == "fc26"
+    # Explicit id wins
+    assert resolve_edition(db, edition_id=fc27_id).code == "fc27"
+    # Explicit code
+    assert resolve_edition(db, edition_code="fc27").code == "fc27"
+    # Unknown id/code -> 404
+    with pytest.raises(HTTPException) as exc_info:
+        resolve_edition(db, edition_id=uuid.uuid4())
+    assert exc_info.value.status_code == 404
+    with pytest.raises(HTTPException) as exc_info:
+        resolve_edition(db, edition_code="fc99")
+    assert exc_info.value.status_code == 404
