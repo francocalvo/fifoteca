@@ -1089,6 +1089,23 @@ returns attack/midfield/defence; good as a validator, not the primary path
 
 Ordered by phase. A phase's ship gate (§10) must pass before the next phase.
 
+**Status (rev 3, 2026-11-01).** Phases 1–4 and Phase 6 code are implemented and
+covered by tests (403 backend, 41 frontend, all green). Phase 5 is implemented
+but **blocked on sofifa**: every request from an automated browser is answered
+with a Cloudflare challenge, so `--discover` has never produced a catalog,
+`spin_pool_fc27.yaml` still has `sofifa_league_id: null` for all 13 leagues
+(`load_pool()` therefore refuses the shipped file), and no
+`sofifa_fc27_teams.csv` exists. Consequences:
+
+- **T2.3 / T4.4 partially done**: the generated client in `frontend/src/client`
+  was *not* regenerated. The edition-aware calls go through the hand-written
+  wrappers in `frontend/src/lib/editions.ts` instead, so the lobby/game badge,
+  the room-creation selector and the history/analytics chips are live while
+  `FifotecaService` still speaks the old schema.
+- **T5.3 / T5.7 blocked**, which blocks T6.3–T6.5 (ingest into a real DB) and
+  all of Phase 7 (flip `is_current` to `fc27`). FC 26 remains the current
+  edition: zero behaviour change in production until FC 27 data lands.
+
 **Phase 0 — Safety**
 
 - [ ] T0.1 `pg_dump` production; restore into a scratch DB to prove it.
@@ -1098,65 +1115,65 @@ Ordered by phase. A phase's ship gate (§10) must pass before the next phase.
 
 **Phase 1 — Schema + insert sites + seed + tests (one PR)**
 
-- [ ] T1.1 `FifaEdition`, `FifaEditionPublic` (A2); league/team/room/match
+- [x] T1.1 `FifaEdition`, `FifaEditionPublic` (A2); league/team/room/match
       fields, relationships, `__table_args__` (A3–A6).
-- [ ] T1.2 Migration `f1a2b3c4d5e6` exactly as Part B (upgrade + guarded
+- [x] T1.2 Migration `f1a2b3c4d5e6` exactly as Part B (upgrade + guarded
       downgrade).
-- [ ] T1.3 `backend/scripts/verify_editions.sql` (Part B).
-- [ ] T1.4 `app/services/edition_service.py` (`resolve_current_edition`,
+- [x] T1.3 `backend/scripts/verify_editions.sql` (Part B).
+- [x] T1.4 `app/services/edition_service.py` (`resolve_current_edition`,
       `get_edition_by_code`).
-- [ ] T1.5 Insert sites (C0): `rooms.py:94`, `game_service.py:315`,
+- [x] T1.5 Insert sites (C0): `rooms.py:94`, `game_service.py:315`,
       `manual_matches.py:502`.
-- [ ] T1.6 `seed_fifa_data` edition-scoped signature (C6) + `parse_csv` header
+- [x] T1.6 `seed_fifa_data` edition-scoped signature (C6) + `parse_csv` header
       aliases for the new columns (E5); `init_db` per C6.
-- [ ] T1.7 Test fixture + constructor sweep (Part H).
-- [ ] T1.8 Tests: schema, startup seed.
+- [x] T1.7 Test fixture + constructor sweep (Part H).
+- [x] T1.8 Tests: schema, startup seed.
 - [ ] T1.9 Rehearse the migration on the restored dump; run
       `verify_editions.sql`; play a full match on dev.
 
 **Phase 2 — Read paths**
 
-- [ ] T2.1 `editions.py` route + registration.
-- [ ] T2.2 `/leagues` current-edition + `spin_eligible`; `/teams` F7 rule.
+- [x] T2.1 `editions.py` route + registration.
+- [x] T2.2 `/leagues` current-edition + `spin_eligible`; `/teams` F7 rule.
 - [ ] T2.3 Regenerate client; game reel uses `spinEligible`; dialog labels
       with country.
-- [ ] T2.4 API tests incl. F7 regression.
+- [x] T2.4 API tests incl. F7 regression.
 
 **Phase 3 — Spin scoping**
 
-- [ ] T3.1 `SpinService._edition_of` + filters at 85 / 369 / 468 (C1, D9
+- [x] T3.1 `SpinService._edition_of` + filters at 85 / 369 / 468 (C1, D9
       comments).
-- [ ] T3.2 Spin isolation + D9 tests.
+- [x] T3.2 Spin isolation + D9 tests.
 
 **Phase 4 — Display + guard**
 
-- [ ] T4.1 Room public schemas + WS snapshot edition fields.
-- [ ] T4.2 `FifotecaMatchHistoryPublic` / `FifotecaMatchDetail` edition fields.
-- [ ] T4.3 Manual match cross-edition guard (create + approval).
+- [x] T4.1 Room public schemas + WS snapshot edition fields.
+- [x] T4.2 `FifotecaMatchHistoryPublic` / `FifotecaMatchDetail` edition fields.
+- [x] T4.3 Manual match cross-edition guard (create + approval).
 - [ ] T4.4 Regenerate client; lobby/game badge; history/analytics edition
       column (only when >1 edition present).
-- [ ] T4.5 Tests for T4.1–T4.3.
+- [x] T4.5 Tests for T4.1–T4.3.
 
 **Phase 5 — Scrape (Mac; can start any time)**
 
-- [ ] T5.1 `scripts/sofifa_scrape.py` skeleton (PEP 723 deps), persistent
+- [x] T5.1 `scripts/sofifa_scrape.py` skeleton (PEP 723 deps), persistent
       profile, CF wait, HTML cache (E1, E3).
-- [ ] T5.2 `--discover` → catalog JSON.
+- [x] T5.2 `--discover` → catalog JSON.
 - [ ] T5.3 Author `backend/data/spin_pool_fc27.yaml` from the catalog (Part D);
       decide `International` / `Various` (sofifa id vs `source: manual`); if
       manual, author `backend/data/fc27_manual_teams.csv`.
-- [ ] T5.4 Pool loader + validation (shared module or duplicated small
+- [x] T5.4 Pool loader + validation (shared module or duplicated small
       function; scraper has no DB access).
-- [ ] T5.5 Teams parser (`data-col`, hard failure on missing cells); confirm
+- [x] T5.5 Teams parser (`data-col`, hard failure on missing cells); confirm
       XPaths against a cached page.
-- [ ] T5.6 Validation gate (E6) incl. Real Madrid spot-check.
+- [x] T5.6 Validation gate (E6) incl. Real Madrid spot-check.
 - [ ] T5.7 Full run → review → commit `sofifa_fc27_teams.csv`.
 
 **Phase 6 — Ingest**
 
-- [ ] T6.1 Ingest CLI per Part F (flags, identity rules, pool enforcement, D8
+- [x] T6.1 Ingest CLI per Part F (flags, identity rules, pool enforcement, D8
       guard, transaction, `--dry-run`, summary, provenance).
-- [ ] T6.2 Ingest tests (Part H).
+- [x] T6.2 Ingest tests (Part H).
 - [ ] T6.3 Production: `--dry-run`, review summary, real run.
 - [ ] T6.4 `verify_editions.sql`: fc27 13/12, fc26 unchanged, invariants 0.
 - [ ] T6.5 Restart backend; confirm `prestart` succeeds (C6).
