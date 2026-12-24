@@ -25,6 +25,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { getRole } from "@/lib/analytics"
+import {
+  editionShortLabelForRow,
+  type FifotecaEdition,
+  rowsHaveEditionInfo,
+} from "@/lib/editions"
 
 type SortKey =
   | "created_at"
@@ -138,9 +143,16 @@ function SortHeader({
 
 interface AnalyticsMatchHistoryProps {
   matches: FifotecaMatchHistoryPublic[]
+  editions?: FifotecaEdition[]
+  /** Hide the edition column when the list is already filtered to one edition. */
+  showEditionColumn?: boolean
 }
 
-export function AnalyticsMatchHistory({ matches }: AnalyticsMatchHistoryProps) {
+export function AnalyticsMatchHistory({
+  matches,
+  editions = [],
+  showEditionColumn = false,
+}: AnalyticsMatchHistoryProps) {
   const queryClient = useQueryClient()
   const [sortKey, setSortKey] = useState<SortKey>("created_at")
   const [sortDir, setSortDir] = useState<SortDir>("desc")
@@ -192,6 +204,10 @@ export function AnalyticsMatchHistory({ matches }: AnalyticsMatchHistoryProps) {
     },
     [deleteMutation],
   )
+
+  // Only render the edition column when asked to AND the rows actually carry
+  // edition information (the backend may not expose it yet).
+  const withEditionColumn = showEditionColumn && rowsHaveEditionInfo(matches)
 
   const sorted = useMemo(() => {
     const data = [...matches]
@@ -295,6 +311,7 @@ export function AnalyticsMatchHistory({ matches }: AnalyticsMatchHistoryProps) {
                     onSort={handleSort}
                   />
                 </TableHead>
+                {withEditionColumn && <TableHead>Edition</TableHead>}
                 <TableHead>Role</TableHead>
                 {editMode && (
                   <TableHead className="w-[100px]">Actions</TableHead>
@@ -305,7 +322,7 @@ export function AnalyticsMatchHistory({ matches }: AnalyticsMatchHistoryProps) {
               {sorted.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
                   <TableCell
-                    colSpan={editMode ? 8 : 7}
+                    colSpan={(editMode ? 8 : 7) + (withEditionColumn ? 1 : 0)}
                     className="h-32 text-center text-muted-foreground"
                   >
                     No matches found.
@@ -346,6 +363,11 @@ export function AnalyticsMatchHistory({ matches }: AnalyticsMatchHistoryProps) {
                         return <span className="text-muted-foreground">0</span>
                       })()}
                     </TableCell>
+                    {withEditionColumn && (
+                      <TableCell className="text-sm text-muted-foreground">
+                        {editionShortLabelForRow(m, editions) ?? "-"}
+                      </TableCell>
+                    )}
                     <TableCell>
                       <RoleBadge match={m} />
                     </TableCell>

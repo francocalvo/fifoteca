@@ -1,4 +1,6 @@
 export { AnalyticsMatchHistory } from "./AnalyticsMatchHistory"
+export { EditionBadge } from "./EditionBadge"
+export { EditionFilterChips } from "./EditionFilterChips"
 export { EditMatchDialog } from "./EditMatchDialog"
 export { H2HSummary } from "./H2HSummary"
 export { LeagueCard } from "./LeagueCard"

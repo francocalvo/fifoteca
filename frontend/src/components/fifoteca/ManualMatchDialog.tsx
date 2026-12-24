@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 
 import { FifotecaService } from "@/client"
-import type { FifaLeaguePublic, FifaTeamPublic } from "@/client"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -23,6 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useSelectedEdition } from "@/hooks/useEditions"
+import { fetchLeagues, fetchTeams, filterRowsByEdition } from "@/lib/editions"
 
 interface ManualMatchDialogProps {
   open: boolean
@@ -38,6 +39,7 @@ export function ManualMatchDialog({
   opponentName,
 }: ManualMatchDialogProps) {
   const queryClient = useQueryClient()
+  const { editions, selectedEdition, setSelectedCode } = useSelectedEdition()
 
   const [myLeagueId, setMyLeagueId] = useState<string>("")
   const [opponentLeagueId, setOpponentLeagueId] = useState<string>("")
@@ -60,28 +62,63 @@ export function ManualMatchDialog({
     }
   }, [open])
 
-  // Fetch leagues
+  // Edition selector — defaults to the backend's current edition. Scopes the
+  // league/team pickers so only that edition's reference data is offered.
+  const editionId = selectedEdition?.id ?? null
+
+  // Fetch leagues for the selected edition
   const { data: leagues } = useQuery({
-    queryKey: ["fifoteca", "leagues"],
-    queryFn: () => FifotecaService.readLeagues(),
+    queryKey: ["fifoteca", "leagues", editionId ?? "all"],
+    queryFn: () => fetchLeagues(editionId),
     enabled: open,
   })
 
+  const editionLeagues = useMemo(
+    () => filterRowsByEdition(leagues ?? [], selectedEdition),
+    [leagues, selectedEdition],
+  )
+
   // Fetch teams for my league
   const { data: myTeams } = useQuery({
-    queryKey: ["fifoteca", "teams", myLeagueId],
+    queryKey: ["fifoteca", "teams", myLeagueId, editionId ?? "all"],
     queryFn: () =>
-      FifotecaService.readTeams({ leagueId: myLeagueId || undefined }),
+      fetchTeams({
+        leagueId: myLeagueId || undefined,
+        editionId,
+      }),
     enabled: open && !!myLeagueId,
   })
 
   // Fetch teams for opponent league
   const { data: opponentTeams } = useQuery({
-    queryKey: ["fifoteca", "teams", opponentLeagueId],
+    queryKey: ["fifoteca", "teams", opponentLeagueId, editionId ?? "all"],
     queryFn: () =>
-      FifotecaService.readTeams({ leagueId: opponentLeagueId || undefined }),
+      fetchTeams({
+        leagueId: opponentLeagueId || undefined,
+        editionId,
+      }),
     enabled: open && !!opponentLeagueId,
   })
+
+  const myEditionTeams = useMemo(
+    () => filterRowsByEdition(myTeams ?? [], selectedEdition),
+    [myTeams, selectedEdition],
+  )
+  const opponentEditionTeams = useMemo(
+    () => filterRowsByEdition(opponentTeams ?? [], selectedEdition),
+    [opponentTeams, selectedEdition],
+  )
+
+  const handleEditionChange = useCallback(
+    (code: string) => {
+      setSelectedCode(code)
+      setMyLeagueId("")
+      setOpponentLeagueId("")
+      setMyTeamId("")
+      setOpponentTeamId("")
+    },
+    [setSelectedCode],
+  )
 
   // Get selected team objects
   const myTeam = useMemo(
@@ -110,7 +147,7 @@ export function ManualMatchDialog({
           my_score: parseInt(myScore, 10),
           opponent_score: parseInt(opponentScore, 10),
           played_at: playedAt
-            ? new Date(playedAt + "T12:00:00").toISOString()
+            ? new Date(`${playedAt}T12:00:00`).toISOString()
             : null,
         },
       }),
@@ -131,7 +168,12 @@ export function ManualMatchDialog({
   })
 
   const handleSubmit = useCallback(() => {
-    if (!myTeamId || !opponentTeamId || myScore === "" || opponentScore === "") {
+    if (
+      !myTeamId ||
+      !opponentTeamId ||
+      myScore === "" ||
+      opponentScore === ""
+    ) {
       toast.error("Please fill in all fields")
       return
     }
@@ -158,6 +200,28 @@ export function ManualMatchDialog({
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
+          {/* Edition */}
+          {editions.length > 0 && (
+            <div className="grid gap-2">
+              <Label>Edition</Label>
+              <Select
+                value={selectedEdition?.code ?? ""}
+                onValueChange={handleEditionChange}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select an edition" />
+                </SelectTrigger>
+                <SelectContent>
+                  {editions.map((edition) => (
+                    <SelectItem key={edition.id} value={edition.code}>
+                      {edition.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+
           {/* Date */}
           <div className="grid gap-2">
             <Label htmlFor="playedAt">Date Played</Label>
@@ -183,7 +247,7 @@ export function ManualMatchDialog({
                 <SelectValue placeholder="Select a league" />
               </SelectTrigger>
               <SelectContent>
-                {leagues?.map((league: FifaLeaguePublic) => (
+                {editionLeagues.map((league) => (
                   <SelectItem key={league.id} value={league.id}>
                     {league.name}
                   </SelectItem>
@@ -200,7 +264,7 @@ export function ManualMatchDialog({
                   <SelectValue placeholder="Select team" />
                 </SelectTrigger>
                 <SelectContent>
-                  {myTeams?.map((team: FifaTeamPublic) => (
+                  {myEditionTeams.map((team) => (
                     <SelectItem key={team.id} value={team.id}>
                       {team.name} ({team.overall_rating})
                     </SelectItem>
@@ -224,7 +288,7 @@ export function ManualMatchDialog({
                 <SelectValue placeholder="Select a league" />
               </SelectTrigger>
               <SelectContent>
-                {leagues?.map((league: FifaLeaguePublic) => (
+                {editionLeagues.map((league) => (
                   <SelectItem key={league.id} value={league.id}>
                     {league.name}
                   </SelectItem>
@@ -241,7 +305,7 @@ export function ManualMatchDialog({
                   <SelectValue placeholder="Select team" />
                 </SelectTrigger>
                 <SelectContent>
-                  {opponentTeams?.map((team: FifaTeamPublic) => (
+                  {opponentEditionTeams.map((team) => (
                     <SelectItem key={team.id} value={team.id}>
                       {team.name} ({team.overall_rating})
                     </SelectItem>
@@ -289,7 +353,9 @@ export function ManualMatchDialog({
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="opponentScore">{opponentName}&apos;s Score</Label>
+                <Label htmlFor="opponentScore">
+                  {opponentName}&apos;s Score
+                </Label>
                 <Input
                   id="opponentScore"
                   type="number"

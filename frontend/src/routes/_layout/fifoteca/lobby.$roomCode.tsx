@@ -4,6 +4,7 @@ import { Check, Copy, Send, Users, Wifi, WifiOff } from "lucide-react"
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { FifotecaService } from "@/client"
+import { EditionBadge } from "@/components/fifoteca"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -17,8 +18,10 @@ import {
 import { useGlobalWS } from "@/contexts/GlobalWebSocketContext"
 import { useCopyToClipboard } from "@/hooks/useCopyToClipboard"
 import useCustomToast from "@/hooks/useCustomToast"
+import { useEditions } from "@/hooks/useEditions"
 import useFifotecaPlayer from "@/hooks/useFifotecaPlayer"
 import useGameRoom from "@/hooks/useGameRoom"
+import { editionDisplayName } from "@/lib/editions"
 
 export const Route = createFileRoute("/_layout/fifoteca/lobby/$roomCode")({
   component: FifotecaLobbyPage,
@@ -63,6 +66,14 @@ function FifotecaLobbyPage() {
   const room = gameState?.room
   const hasPlayer2 = Boolean(room?.player2_id)
   const roomStatus = room?.status
+
+  // Edition badge: prefer the room's own edition (once the snapshot exposes
+  // it), otherwise fall back to the backend's current edition.
+  const { editions, currentEdition } = useEditions()
+  const editionName =
+    (room ? editionDisplayName(room, editions) : null) ??
+    currentEdition?.name ??
+    null
 
   // Determine if this is Player 1 or Player 2 for the current user
   const isPlayer1 = room?.player1_id === player?.id
@@ -264,6 +275,11 @@ function FifotecaLobbyPage() {
               <span className="sr-only">Copy room code</span>
             </Button>
           </div>
+          {editionName && (
+            <div className="flex items-center justify-center pt-3">
+              <EditionBadge name={editionName} />
+            </div>
+          )}
         </CardContent>
       </Card>
 

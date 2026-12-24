@@ -8,18 +8,25 @@ import {
   type FifaTeamPublic,
   FifotecaService,
 } from "@/client"
+import { EditionBadge } from "@/components/fifoteca"
 import { MutualSuperspinDialog } from "@/components/fifoteca/MutualSuperspinDialog"
-import { SuperspinRequestDialog } from "@/components/fifoteca/SuperspinRequestDialog"
 import { RatingComparison } from "@/components/fifoteca/RatingComparison"
 import { SpinDisplay } from "@/components/fifoteca/SpinDisplay"
+import { SuperspinRequestDialog } from "@/components/fifoteca/SuperspinRequestDialog"
 import { TeamCard } from "@/components/fifoteca/TeamCard"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import useCustomToast from "@/hooks/useCustomToast"
+import { useEditions } from "@/hooks/useEditions"
 import useFifotecaPlayer from "@/hooks/useFifotecaPlayer"
 import useGameRoom, { type WSMessage } from "@/hooks/useGameRoom"
+import {
+  editionDisplayName,
+  fetchLeagues,
+  filterRowsByEdition,
+} from "@/lib/editions"
 import { cn } from "@/lib/utils"
 
 export const Route = createFileRoute("/_layout/fifoteca/game/$roomCode")({
@@ -175,16 +182,36 @@ function FifotecaGamePage() {
     isRoomExpired,
   } = useGameRoom(normalizedRoomCode, onWsMessage)
 
-  // Fetch all leagues for SpinDisplay
-  const { data: leagues = [], isLoading: leaguesLoading } = useQuery({
-    queryKey: ["fifoteca", "leagues"],
-    queryFn: () => FifotecaService.readLeagues(),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-  })
-
   // Derived state from game snapshot
   const room = gameState?.room
   const playerStates = gameState?.player_states
+
+  // The room is pinned to an edition; leagues shown in the spin animation must
+  // come from that same edition. Fall back to the backend's current edition
+  // while the snapshot does not expose `edition_id` yet.
+  const { editions, currentEdition } = useEditions()
+  const editionId = room?.edition_id ?? currentEdition?.id ?? null
+  const editionName =
+    (room ? editionDisplayName(room, editions) : null) ??
+    currentEdition?.name ??
+    null
+  const roomEdition = useMemo(
+    () => editions.find((e) => e.id === editionId) ?? currentEdition ?? null,
+    [editions, editionId, currentEdition],
+  )
+
+  // Fetch leagues for the room's edition (SpinDisplay uses names only)
+  const { data: leagues = [], isLoading: leaguesLoading } = useQuery({
+    queryKey: [
+      "fifoteca",
+      "leagues",
+      editionId ?? "all",
+      roomEdition?.id ?? "none",
+    ],
+    queryFn: async () =>
+      filterRowsByEdition(await fetchLeagues(editionId), roomEdition),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  })
 
   // Determine my player ID and opponent player ID
   const myPlayerId = currentPlayer?.id
@@ -458,7 +485,10 @@ function FifotecaGamePage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Rating Review</h1>
+            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+              Rating Review
+              <EditionBadge name={editionName} />
+            </h1>
             <p className="text-muted-foreground">
               Room: <span className="font-mono">{normalizedRoomCode}</span>
             </p>
@@ -534,8 +564,7 @@ function FifotecaGamePage() {
               size="sm"
               onClick={handleProposeSuperspinRequest}
               disabled={
-                !isConnected ||
-                room?.superspin_request_proposer_id != null
+                !isConnected || room?.superspin_request_proposer_id != null
               }
               className="w-full text-muted-foreground"
             >
@@ -571,7 +600,10 @@ function FifotecaGamePage() {
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Fifoteca</h1>
+            <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+              Fifoteca
+              <EditionBadge name={editionName} />
+            </h1>
             <p className="text-muted-foreground">
               Room: <span className="font-mono">{normalizedRoomCode}</span>
             </p>
@@ -611,7 +643,10 @@ function FifotecaGamePage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Spin Phase</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            Spin Phase
+            <EditionBadge name={editionName} />
+          </h1>
           <p className="text-muted-foreground">
             Room: <span className="font-mono">{normalizedRoomCode}</span>
           </p>
@@ -716,8 +751,7 @@ function FifotecaGamePage() {
               size="sm"
               onClick={handleProposeSuperspinRequest}
               disabled={
-                !isConnected ||
-                room?.superspin_request_proposer_id != null
+                !isConnected || room?.superspin_request_proposer_id != null
               }
               className="text-muted-foreground"
             >

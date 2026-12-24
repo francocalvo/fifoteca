@@ -6,8 +6,15 @@ import { Suspense } from "react"
 
 import { type FifotecaMatchHistoryPublic, FifotecaService } from "@/client"
 import { DataTable } from "@/components/Common/DataTable"
+import { EditionFilterChips } from "@/components/fifoteca"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { useEditionFilter } from "@/hooks/useEditions"
+import {
+  type FifotecaEdition,
+  fetchMatches,
+  filterRowsByEdition,
+} from "@/lib/editions"
 
 // Date formatting helper
 function formatDate(dateString: string | null): string {
@@ -27,10 +34,10 @@ function getPlayerQueryOptions() {
   }
 }
 
-function getMatchesQueryOptions() {
+function getMatchesQueryOptions(editionId?: string | null) {
   return {
-    queryFn: () => FifotecaService.listMatches(),
-    queryKey: ["fifoteca", "matches"],
+    queryFn: () => fetchMatches(editionId),
+    queryKey: ["fifoteca", "matches", editionId ?? "all"],
   }
 }
 
@@ -195,10 +202,21 @@ const columns: ColumnDef<FifotecaMatchHistoryPublic>[] = [
 ]
 
 // Match list content
-function MatchListContent() {
-  const { data: matches } = useSuspenseQuery(getMatchesQueryOptions())
+function MatchListContent({
+  selectedEdition,
+}: {
+  selectedEdition: FifotecaEdition | null
+}) {
+  const { data: matches } = useSuspenseQuery(
+    getMatchesQueryOptions(selectedEdition?.id),
+  )
 
-  if (matches.data.length === 0) {
+  // The backend filters by edition when it supports it; filtering again on
+  // rows that carry edition info keeps the UI correct if the query param is
+  // not honored yet.
+  const rows = filterRowsByEdition(matches.data, selectedEdition)
+
+  if (rows.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center text-center py-12">
         <div className="rounded-full bg-muted p-4 mb-4">
@@ -206,30 +224,15 @@ function MatchListContent() {
         </div>
         <h3 className="text-lg font-semibold">No matches yet</h3>
         <p className="text-muted-foreground">
-          Play some matches to see your history here
+          {selectedEdition
+            ? `No matches played on ${selectedEdition.name} yet`
+            : "Play some matches to see your history here"}
         </p>
       </div>
     )
   }
 
-  return <DataTable columns={columns} data={matches.data} />
-}
-
-// Match list with suspense
-function MatchList() {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-pulse text-muted-foreground">
-            Loading matches...
-          </div>
-        </div>
-      }
-    >
-      <MatchListContent />
-    </Suspense>
-  )
+  return <DataTable columns={columns} data={rows} />
 }
 
 // Stats with suspense
@@ -257,16 +260,30 @@ function Stats() {
 }
 
 function FifotecaHistoryPage() {
+  const { editions, selected, setSelected, selectedEdition, showChips } =
+    useEditionFilter()
+
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Match History</h1>
-        <p className="text-muted-foreground">
-          View your past matches and statistics
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Match History</h1>
+          <p className="text-muted-foreground">
+            {selected === "all"
+              ? "View your past matches and statistics"
+              : `Showing matches played on ${selectedEdition?.name ?? selected}`}
+          </p>
+        </div>
+        {showChips && (
+          <EditionFilterChips
+            editions={editions}
+            value={selected}
+            onChange={setSelected}
+          />
+        )}
       </div>
 
-      {/* Stats summary */}
+      {/* Stats summary (all-time totals) */}
       <Stats />
 
       {/* Match list */}
@@ -275,7 +292,18 @@ function FifotecaHistoryPage() {
           <CardTitle>Matches</CardTitle>
         </CardHeader>
         <CardContent>
-          <MatchList />
+          <Suspense
+            key={selectedEdition?.id ?? "all"}
+            fallback={
+              <div className="flex items-center justify-center py-12">
+                <div className="animate-pulse text-muted-foreground">
+                  Loading matches...
+                </div>
+              </div>
+            }
+          >
+            <MatchListContent selectedEdition={selectedEdition} />
+          </Suspense>
         </CardContent>
       </Card>
     </div>

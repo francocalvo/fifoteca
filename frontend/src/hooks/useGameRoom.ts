@@ -32,6 +32,11 @@ interface GameSnapshot {
     mutual_superspin_active: boolean
     expires_at: string
     created_at: string | null
+    // Edition the room is pinned to (exposed once the backend adds it to the
+    // snapshot; optional so the UI degrades gracefully when absent).
+    edition_id?: string | null
+    edition_code?: string | null
+    edition_name?: string | null
     mutual_superspin_proposer_id?: string | null
     superspin_request_proposer_id?: string | null
     match_id?: string | null

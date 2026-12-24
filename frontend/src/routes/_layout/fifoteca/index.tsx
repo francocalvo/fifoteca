@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { FifotecaService } from "@/client"
+import { EditionBadge } from "@/components/fifoteca"
 import {
   Card,
   CardContent,
@@ -11,9 +12,23 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { LoadingButton } from "@/components/ui/loading-button"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import useCustomToast from "@/hooks/useCustomToast"
+import { useSelectedEdition } from "@/hooks/useEditions"
 import useFifotecaPlayer from "@/hooks/useFifotecaPlayer"
+import {
+  createRoom,
+  editionDisplayName,
+  type RoomWithEdition,
+} from "@/lib/editions"
 import { handleError } from "@/utils"
 
 export const Route = createFileRoute("/_layout/fifoteca/")({
@@ -34,10 +49,13 @@ function FifotecaHomePage() {
   const { player, isLoading: isPlayerLoading } = useFifotecaPlayer()
   const { showSuccessToast, showErrorToast } = useCustomToast()
   const [joinCode, setJoinCode] = useState("")
+  const { editions, selectedEdition, setSelectedCode } = useSelectedEdition()
 
-  // Create room mutation
+  // Create room mutation — pins the room to the selected edition when the
+  // backend supports `edition_code` (falls back to its current edition).
   const createRoomMutation = useMutation({
-    mutationFn: () => FifotecaService.createRoom({}),
+    mutationFn: () =>
+      createRoom({ editionCode: selectedEdition?.code ?? null }),
     onSuccess: (room) => {
       showSuccessToast("Room created successfully")
       navigate({
@@ -112,26 +130,32 @@ function FifotecaHomePage() {
             <CardDescription>You have rooms still in progress</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-2">
-            {activeRooms.map((room) => (
-              <button
-                key={room.id}
-                type="button"
-                className="flex items-center justify-between rounded-lg border p-3 text-left hover:bg-muted transition-colors"
-                onClick={() =>
-                  navigate({
-                    to: "/fifoteca/lobby/$roomCode",
-                    params: { roomCode: room.code },
-                  })
-                }
-              >
-                <span className="font-mono text-lg font-bold tracking-widest">
-                  {room.code}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  Round {room.round_number} · {room.status.replace(/_/g, " ")}
-                </span>
-              </button>
-            ))}
+            {(activeRooms as RoomWithEdition[]).map((room) => {
+              const editionName = editionDisplayName(room, editions)
+              return (
+                <button
+                  key={room.id}
+                  type="button"
+                  className="flex items-center justify-between rounded-lg border p-3 text-left hover:bg-muted transition-colors"
+                  onClick={() =>
+                    navigate({
+                      to: "/fifoteca/lobby/$roomCode",
+                      params: { roomCode: room.code },
+                    })
+                  }
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="font-mono text-lg font-bold tracking-widest">
+                      {room.code}
+                    </span>
+                    <EditionBadge name={editionName} />
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    Round {room.round_number} · {room.status.replace(/_/g, " ")}
+                  </span>
+                </button>
+              )
+            })}
           </CardContent>
         </Card>
       )}
@@ -184,7 +208,27 @@ function FifotecaHomePage() {
               Start a new game room and invite a friend
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-3">
+            {editions.length > 0 && (
+              <div className="grid gap-2">
+                <Label htmlFor="create-room-edition">Edition</Label>
+                <Select
+                  value={selectedEdition?.code ?? ""}
+                  onValueChange={setSelectedCode}
+                >
+                  <SelectTrigger id="create-room-edition">
+                    <SelectValue placeholder="Select an edition" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {editions.map((edition) => (
+                      <SelectItem key={edition.id} value={edition.code}>
+                        {edition.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <LoadingButton
               onClick={() => createRoomMutation.mutate()}
               loading={createRoomMutation.isPending}

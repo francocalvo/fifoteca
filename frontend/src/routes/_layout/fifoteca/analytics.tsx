@@ -6,6 +6,7 @@ import { Suspense, useEffect, useMemo, useState } from "react"
 import { FifotecaService } from "@/client"
 import {
   AnalyticsMatchHistory,
+  EditionFilterChips,
   H2HSummary,
   ManualMatchDialog,
   OpponentSelector,
@@ -15,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useEditionFilter } from "@/hooks/useEditions"
 import useFifotecaPlayer from "@/hooks/useFifotecaPlayer"
 import {
   computeH2H,
@@ -22,6 +24,11 @@ import {
   computeSpreadPoints,
   filterByOpponent,
 } from "@/lib/analytics"
+import {
+  type FifotecaEdition,
+  fetchMatches,
+  filterRowsByEdition,
+} from "@/lib/editions"
 
 export const Route = createFileRoute("/_layout/fifoteca/analytics")({
   component: AnalyticsPage,
@@ -34,10 +41,10 @@ export const Route = createFileRoute("/_layout/fifoteca/analytics")({
   }),
 })
 
-function getMatchesQueryOptions() {
+function getMatchesQueryOptions(editionId?: string | null) {
   return {
-    queryFn: () => FifotecaService.listMatches(),
-    queryKey: ["fifoteca", "matches"],
+    queryFn: () => fetchMatches(editionId),
+    queryKey: ["fifoteca", "matches", editionId ?? "all"],
   }
 }
 
@@ -58,8 +65,18 @@ function AnalyticsSkeleton() {
   )
 }
 
-function AnalyticsContent({ opponentId }: { opponentId: string }) {
-  const { data: matches } = useSuspenseQuery(getMatchesQueryOptions())
+function AnalyticsContent({
+  opponentId,
+  selectedEdition,
+  editions,
+}: {
+  opponentId: string
+  selectedEdition: FifotecaEdition | null
+  editions: FifotecaEdition[]
+}) {
+  const { data: matches } = useSuspenseQuery(
+    getMatchesQueryOptions(selectedEdition?.id),
+  )
   const { data: players } = useSuspenseQuery(getPlayersQueryOptions())
 
   const opponentName = useMemo(
@@ -68,8 +85,12 @@ function AnalyticsContent({ opponentId }: { opponentId: string }) {
   )
 
   const filteredMatches = useMemo(
-    () => filterByOpponent(matches.data, opponentId),
-    [matches.data, opponentId],
+    () =>
+      filterByOpponent(
+        filterRowsByEdition(matches.data, selectedEdition),
+        opponentId,
+      ),
+    [matches.data, opponentId, selectedEdition],
   )
 
   const h2hStats = useMemo(() => computeH2H(filteredMatches), [filteredMatches])
@@ -93,7 +114,8 @@ function AnalyticsContent({ opponentId }: { opponentId: string }) {
           </div>
           <h3 className="text-lg font-semibold">No matches yet</h3>
           <p className="text-muted-foreground">
-            No matches played against {opponentName} yet.
+            No matches played against {opponentName}
+            {selectedEdition ? ` on ${selectedEdition.name}` : ""} yet.
           </p>
         </CardContent>
       </Card>
@@ -103,7 +125,11 @@ function AnalyticsContent({ opponentId }: { opponentId: string }) {
   return (
     <div className="space-y-6">
       <H2HSummary stats={h2hStats} opponentName={opponentName} />
-      <AnalyticsMatchHistory matches={filteredMatches} />
+      <AnalyticsMatchHistory
+        matches={filteredMatches}
+        editions={editions}
+        showEditionColumn={!selectedEdition}
+      />
       <SpreadAnalytics buckets={spreadBuckets} points={spreadPoints} />
     </div>
   )
@@ -111,6 +137,8 @@ function AnalyticsContent({ opponentId }: { opponentId: string }) {
 
 function AnalyticsPage() {
   const { player } = useFifotecaPlayer()
+  const { editions, selected, setSelected, selectedEdition, showChips } =
+    useEditionFilter()
   const { data: players } = useQuery(getPlayersQueryOptions())
   const [selectedOpponentId, setSelectedOpponentId] = useState<
     string | undefined
@@ -135,14 +163,25 @@ function AnalyticsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-          <BarChart3 className="h-6 w-6" />
-          Analytics
-        </h1>
-        <p className="text-muted-foreground">
-          Select an opponent to view head-to-head statistics
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <BarChart3 className="h-6 w-6" />
+            Analytics
+          </h1>
+          <p className="text-muted-foreground">
+            {selected === "all"
+              ? "Select an opponent to view head-to-head statistics"
+              : `Head-to-head on ${selectedEdition?.name ?? selected}`}
+          </p>
+        </div>
+        {showChips && (
+          <EditionFilterChips
+            editions={editions}
+            value={selected}
+            onChange={setSelected}
+          />
+        )}
       </div>
 
       {/* Pending Requests Card */}
@@ -166,8 +205,15 @@ function AnalyticsPage() {
       </Card>
 
       {selectedOpponentId ? (
-        <Suspense fallback={<AnalyticsSkeleton />}>
-          <AnalyticsContent opponentId={selectedOpponentId} />
+        <Suspense
+          key={`${selectedOpponentId}:${selectedEdition?.id ?? "all"}`}
+          fallback={<AnalyticsSkeleton />}
+        >
+          <AnalyticsContent
+            opponentId={selectedOpponentId}
+            selectedEdition={selectedEdition}
+            editions={editions}
+          />
         </Suspense>
       ) : (
         <Card>
