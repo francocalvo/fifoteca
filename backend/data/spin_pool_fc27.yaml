@@ -62,12 +62,16 @@ leagues:
     name: Pro League
     country: Belgium
     spin_eligible: true
-    note: F2 — Belgian Pro League (sofifa "Jupiler Pro League") keeps the FC 27 spin slot
+    note:
+      F2 — Belgian Pro League (sofifa "Jupiler Pro League") keeps the FC 27 spin
+      slot
   - sofifa_league_id: 350
     name: Pro League
     country: Saudi Arabia
     spin_eligible: false
-    note: F2 — sofifa "Roshn Saudi League"; ingested for manual matches only, not spin-eligible
+    note:
+      F2 — sofifa "Roshn Saudi League"; ingested for manual matches only, not
+      spin-eligible
   - sofifa_league_id: 31
     name: Serie A
     country: Italy
@@ -76,4 +80,6 @@ leagues:
     country: Other Teams
     source: manual
     spin_eligible: true
-    note: catch-all; clubs scraped from their in-game national leagues, authored in fc27_manual_teams.csv
+    note:
+      catch-all; clubs scraped from their in-game national leagues, authored in
+      fc27_manual_teams.csv
