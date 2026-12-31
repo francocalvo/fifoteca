@@ -1,229 +1,229 @@
 Country,Team,League,Attack,Midfield,Defence,EA_Overall,Players,SofifaTeamId,SofifaLeagueId,Edition,VersionId,ScrapedAt
-Germany,Bayern München,Bundesliga,88,84,83,84,29,21,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,Borussia Dortmund,Bundesliga,82,81,80,81,32,22,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,Bayer 04 Leverkusen,Bundesliga,84,79,79,79,30,32,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,RB Leipzig,Bundesliga,79,78,78,79,29,112172,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,VfB Stuttgart,Bundesliga,80,77,76,78,32,36,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,TSG 1899 Hoffenheim,Bundesliga,76,77,76,77,33,10029,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,SC Freiburg,Bundesliga,75,76,77,76,27,25,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,Eintracht Frankfurt,Bundesliga,77,76,72,76,27,1824,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,Borussia Mönchengladbach,Bundesliga,75,74,74,75,32,23,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,FC Augsburg,Bundesliga,77,75,73,75,29,100409,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,1. FSV Mainz 05,Bundesliga,75,77,74,75,27,169,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,Hamburger SV,Bundesliga,72,74,73,74,32,28,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,1. FC Köln,Bundesliga,76,73,72,74,32,31,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,Werder Bremen,Bundesliga,73,73,74,74,33,38,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,1. FC Union Berlin,Bundesliga,72,74,74,74,31,1831,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,Schalke 04,Bundesliga,74,73,71,73,32,34,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,SC Paderborn 07,Bundesliga,68,69,70,70,33,10030,19,fc27,270012,2026-12-31T21:59:18Z
-Germany,SV Elversberg,Bundesliga,70,70,70,70,27,580,19,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Ajax,Eredivisie,76,78,74,77,33,245,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,PSV,Eredivisie,77,77,76,77,31,247,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Feyenoord,Eredivisie,76,76,75,75,32,246,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,AZ Alkmaar,Eredivisie,74,74,72,73,31,1906,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,FC Twente,Eredivisie,74,70,71,72,26,1908,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,NEC Nijmegen,Eredivisie,73,72,71,72,30,1910,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,FC Utrecht,Eredivisie,69,71,69,70,33,1903,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,FC Groningen,Eredivisie,69,69,68,69,28,1915,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Go Ahead Eagles,Eredivisie,66,68,67,68,27,100632,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,SC Heerenveen,Eredivisie,70,68,69,68,26,1913,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Fortuna Sittard,Eredivisie,69,68,67,68,25,634,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Sparta Rotterdam,Eredivisie,67,67,68,67,26,100646,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,PEC Zwolle,Eredivisie,66,67,67,67,26,1914,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Excelsior,Eredivisie,65,67,67,67,26,1971,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Willem II,Eredivisie,66,66,65,66,32,1907,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,SC Cambuur,Eredivisie,64,67,66,66,29,647,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,ADO Den Haag,Eredivisie,66,68,64,66,29,650,10,fc27,270012,2026-12-31T21:59:18Z
-Netherlands,Telstar,Eredivisie,65,64,65,65,25,100638,10,fc27,270012,2026-12-31T21:59:18Z
-Spain,FC Barcelona,La Liga,86,86,83,85,27,241,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Real Madrid,La Liga,87,85,84,85,32,243,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Atlético Madrid,La Liga,83,81,83,82,25,240,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Athletic Club,La Liga,77,78,79,79,31,448,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Real Betis Balompié,La Liga,80,80,78,79,27,449,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Villarreal CF,La Liga,80,80,77,79,27,483,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Real Sociedad,La Liga,79,78,77,78,25,457,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,RC Celta,La Liga,77,77,76,77,28,450,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Rayo Vallecano,La Liga,76,77,76,77,30,480,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Valencia CF,La Liga,75,76,75,76,30,461,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,CA Osasuna,La Liga,77,76,77,76,26,479,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Getafe CF,La Liga,76,75,76,75,28,1860,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,RCD Espanyol,La Liga,76,74,73,75,30,452,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Sevilla FC,La Liga,74,76,75,75,27,481,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,RC Deportivo A Coruña,La Liga,74,75,75,75,30,242,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Levante UD,La Liga,75,73,74,74,26,1853,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Deportivo Alavés,La Liga,77,74,74,74,26,463,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Racing Santander,La Liga,74,74,71,73,27,456,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Elche CF,La Liga,73,73,72,73,31,468,53,fc27,270012,2026-12-31T21:59:18Z
-Spain,Málaga CF,La Liga,73,72,71,72,32,573,53,fc27,270012,2026-12-31T21:59:18Z
-Argentina,River Plate,Liga Profesional de Fútbol,75,73,76,75,29,1876,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Boca Juniors,Liga Profesional de Fútbol,75,76,73,75,33,1877,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Estudiantes de La Plata,Liga Profesional de Fútbol,75,73,73,74,33,101083,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Belgrano de Córdoba,Liga Profesional de Fútbol,75,73,72,73,28,111022,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Rosario Central,Liga Profesional de Fútbol,72,73,72,73,36,110580,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Lanús,Liga Profesional de Fútbol,70,72,71,72,28,110395,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Independiente Rivadavia,Liga Profesional de Fútbol,74,71,71,72,30,111020,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Racing Club,Liga Profesional de Fútbol,74,68,68,72,32,101085,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Vélez Sarsfield,Liga Profesional de Fútbol,69,72,72,72,31,101088,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Independiente,Liga Profesional de Fútbol,68,71,70,71,30,110093,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Huracán,Liga Profesional de Fútbol,70,70,69,71,29,111711,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Argentinos Juniors,Liga Profesional de Fútbol,67,71,70,71,30,111019,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Talleres,Liga Profesional de Fútbol,70,72,69,70,29,112670,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Platense,Liga Profesional de Fútbol,72,69,68,70,36,112689,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Atlético Tucumán,Liga Profesional de Fútbol,70,67,68,70,30,111708,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Defensa y Justicia,Liga Profesional de Fútbol,69,68,68,70,35,111710,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Club Atlético Unión,Liga Profesional de Fútbol,71,69,66,70,30,111716,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,San Lorenzo de Almagro,Liga Profesional de Fútbol,70,69,69,70,37,1013,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Club Atlético Sarmiento,Liga Profesional de Fútbol,69,69,68,69,33,112713,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Instituto Atlético Central Córdoba,Liga Profesional de Fútbol,70,70,70,69,29,110953,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Barracas Central,Liga Profesional de Fútbol,69,68,69,69,37,113044,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Gimnasia y Esgrima La Plata,Liga Profesional de Fútbol,68,68,69,69,34,101084,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Newell's Old Boys,Liga Profesional de Fútbol,69,67,67,68,35,110396,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Central Cordoba SdE,Liga Profesional de Fútbol,69,67,68,68,34,112965,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,CA Aldosivi,Liga Profesional de Fútbol,69,67,68,68,32,111707,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Tigre,Liga Profesional de Fútbol,68,68,65,68,31,111715,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Gimnasia y Esgrima de Mendoza,Liga Profesional de Fútbol,70,65,63,68,31,113050,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Deportivo Riestra,Liga Profesional de Fútbol,67,67,66,67,31,115472,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,CA Banfield,Liga Profesional de Fútbol,67,65,67,67,33,110404,353,fc27,270012,2026-12-31T21:59:18Z
-Argentina,Estudiantes de Río Cuarto,Liga Profesional de Fútbol,65,68,66,66,29,115470,353,fc27,270012,2026-12-31T21:59:18Z
-France,Paris Saint-Germain,Ligue 1,83,87,85,86,26,73,16,fc27,270012,2026-12-31T21:59:18Z
-France,Olympique Lyonnais,Ligue 1,77,76,76,77,30,66,16,fc27,270012,2026-12-31T21:59:18Z
-France,AS Monaco,Ligue 1,78,78,76,77,29,69,16,fc27,270012,2026-12-31T21:59:18Z
-France,RC Lens,Ligue 1,76,76,75,76,30,64,16,fc27,270012,2026-12-31T21:59:18Z
-France,Lille OSC,Ligue 1,77,76,75,76,27,65,16,fc27,270012,2026-12-31T21:59:18Z
-France,Stade Rennais,Ligue 1,79,77,75,76,26,74,16,fc27,270012,2026-12-31T21:59:18Z
-France,Olympique de Marseille,Ligue 1,77,76,76,76,25,219,16,fc27,270012,2026-12-31T21:59:18Z
-France,OGC Nice,Ligue 1,77,75,74,75,31,72,16,fc27,270012,2026-12-31T21:59:18Z
-France,Paris FC,Ligue 1,79,75,75,75,25,111817,16,fc27,270012,2026-12-31T21:59:18Z
-France,RC Strasbourg Alsace,Ligue 1,75,74,73,74,31,76,16,fc27,270012,2026-12-31T21:59:18Z
-France,Toulouse FC,Ligue 1,72,73,71,73,32,1809,16,fc27,270012,2026-12-31T21:59:18Z
-France,Stade Brestois 29,Ligue 1,77,73,74,73,26,378,16,fc27,270012,2026-12-31T21:59:18Z
-France,AJ Auxerre,Ligue 1,73,72,72,72,35,57,16,fc27,270012,2026-12-31T21:59:18Z
-France,FC Lorient,Ligue 1,71,73,72,72,27,217,16,fc27,270012,2026-12-31T21:59:18Z
-France,Angers SCO,Ligue 1,72,72,73,72,24,1530,16,fc27,270012,2026-12-31T21:59:18Z
-France,Le Havre AC,Ligue 1,71,71,70,71,29,1738,16,fc27,270012,2026-12-31T21:59:18Z
-France,Le Mans FC,Ligue 1,71,69,70,71,30,1739,16,fc27,270012,2026-12-31T21:59:18Z
-France,ESTAC Troyes,Ligue 1,70,70,70,70,28,294,16,fc27,270012,2026-12-31T21:59:18Z
-USA,Inter Miami,Major League Soccer,81,72,71,73,30,112893,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Los Angeles FC,Major League Soccer,81,72,70,71,28,112996,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Chicago Fire,Major League Soccer,76,72,69,71,26,693,39,fc27,270012,2026-12-31T21:59:18Z
-USA,LA Galaxy,Major League Soccer,72,72,66,71,26,697,39,fc27,270012,2026-12-31T21:59:18Z
-USA,New York City FC,Major League Soccer,70,71,69,71,31,112828,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Vancouver Whitecaps FC,Major League Soccer,75,71,70,71,30,101112,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Toronto FC,Major League Soccer,73,70,68,70,32,111651,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Seattle Sounders FC,Major League Soccer,75,70,71,70,27,111144,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Columbus Crew,Major League Soccer,73,68,70,70,30,687,39,fc27,270012,2026-12-31T21:59:18Z
-USA,New England Revolution,Major League Soccer,69,72,67,70,30,691,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Houston Dynamo,Major League Soccer,72,72,68,70,24,698,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Charlotte FC,Major League Soccer,69,71,68,70,31,114640,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Orlando City SC,Major League Soccer,74,70,67,70,26,112606,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Nashville SC,Major League Soccer,72,70,72,70,28,114162,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Atlanta United,Major League Soccer,74,68,69,70,25,112885,39,fc27,270012,2026-12-31T21:59:18Z
-USA,FC Cincinnati,Major League Soccer,70,72,67,70,30,113149,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Minnesota United FC,Major League Soccer,69,70,68,69,27,111138,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Portland Timbers,Major League Soccer,71,70,68,69,28,111140,39,fc27,270012,2026-12-31T21:59:18Z
-USA,San Jose Earthquakes,Major League Soccer,71,71,67,69,30,111928,39,fc27,270012,2026-12-31T21:59:18Z
-USA,FC Dallas,Major League Soccer,69,68,69,69,34,695,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Real Salt Lake,Major League Soccer,69,70,66,69,33,111065,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Philadelphia Union,Major League Soccer,71,68,68,68,26,112134,39,fc27,270012,2026-12-31T21:59:18Z
-USA,San Diego FC,Major League Soccer,74,70,64,68,30,131439,39,fc27,270012,2026-12-31T21:59:18Z
-USA,St. Louis CITY SC,Major League Soccer,69,68,66,68,30,113018,39,fc27,270012,2026-12-31T21:59:18Z
-USA,DC United,Major League Soccer,70,67,68,68,24,688,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Austin FC,Major League Soccer,70,67,67,68,23,114161,39,fc27,270012,2026-12-31T21:59:18Z
-USA,CF Montréal,Major League Soccer,74,67,65,67,29,111139,39,fc27,270012,2026-12-31T21:59:18Z
-USA,New York Red Bulls,Major League Soccer,70,69,64,67,30,689,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Colorado Rapids,Major League Soccer,65,68,68,67,27,694,39,fc27,270012,2026-12-31T21:59:18Z
-USA,Sporting Kansas City,Major League Soccer,59,68,66,66,27,696,39,fc27,270012,2026-12-31T21:59:18Z
-England,Arsenal FC,Premier League,83,85,85,85,23,1,13,fc27,270012,2026-12-31T21:59:18Z
-England,Manchester City,Premier League,88,84,84,84,26,10,13,fc27,270012,2026-12-31T21:59:18Z
-England,Liverpool FC,Premier League,86,83,81,83,29,9,13,fc27,270012,2026-12-31T21:59:18Z
-England,Chelsea FC,Premier League,81,83,79,81,29,5,13,fc27,270012,2026-12-31T21:59:18Z
-England,Manchester United,Premier League,84,82,80,81,30,11,13,fc27,270012,2026-12-31T21:59:18Z
-England,Tottenham Hotspur,Premier League,79,81,81,81,29,18,13,fc27,270012,2026-12-31T21:59:18Z
-England,Aston Villa,Premier League,80,80,78,79,28,2,13,fc27,270012,2026-12-31T21:59:18Z
-England,Newcastle United,Premier League,77,79,80,79,25,13,13,fc27,270012,2026-12-31T21:59:18Z
-England,Nottingham Forest,Premier League,78,79,79,79,24,14,13,fc27,270012,2026-12-31T21:59:18Z
-England,Brighton & Hove Albion,Premier League,75,78,79,79,30,1808,13,fc27,270012,2026-12-31T21:59:18Z
-England,Brentford,Premier League,82,79,79,79,29,1925,13,fc27,270012,2026-12-31T21:59:18Z
-England,AFC Bournemouth,Premier League,80,79,78,79,28,1943,13,fc27,270012,2026-12-31T21:59:18Z
-England,Everton FC,Premier League,77,79,77,78,22,7,13,fc27,270012,2026-12-31T21:59:18Z
-England,Crystal Palace,Premier League,79,78,78,78,28,1799,13,fc27,270012,2026-12-31T21:59:18Z
-England,Leeds United,Premier League,78,78,77,78,29,8,13,fc27,270012,2026-12-31T21:59:18Z
-England,Sunderland AFC,Premier League,78,79,78,78,28,106,13,fc27,270012,2026-12-31T21:59:18Z
-England,Fulham FC,Premier League,75,77,77,77,28,144,13,fc27,270012,2026-12-31T21:59:18Z
-England,Ipswich Town,Premier League,75,77,75,76,28,94,13,fc27,270012,2026-12-31T21:59:18Z
-England,Coventry City,Premier League,74,75,74,75,30,1800,13,fc27,270012,2026-12-31T21:59:18Z
-England,Hull City,Premier League,75,75,74,75,33,1952,13,fc27,270012,2026-12-31T21:59:18Z
-Portugal,SL Benfica,Primeira Liga,80,79,77,79,30,234,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,FC Porto,Primeira Liga,77,80,78,79,33,236,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Sporting CP,Primeira Liga,79,76,78,77,29,237,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Sporting Clube de Braga,Primeira Liga,75,75,74,75,27,1896,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Vitória SC,Primeira Liga,64,71,68,70,32,1887,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,FC Arouca,Primeira Liga,71,70,71,70,25,112513,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Famalicão,Primeira Liga,67,71,70,70,30,112809,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,GD Estoril Praia,Primeira Liga,72,70,67,69,29,10020,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Estrela da Amadora,Primeira Liga,65,69,69,69,30,718,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Rio Ave FC,Primeira Liga,71,67,68,69,33,744,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Casa Pia,Primeira Liga,69,68,66,68,29,114510,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Gil Vicente FC,Primeira Liga,68,68,68,68,29,1888,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,CD Nacional,Primeira Liga,67,67,66,68,31,1891,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Moreirense FC,Primeira Liga,65,66,70,68,30,1900,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Santa Clara,Primeira Liga,68,67,67,68,29,1438,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Academico Viseu,Primeira Liga,68,68,67,68,29,112587,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Alverca,Primeira Liga,70,66,67,68,34,717,308,fc27,270012,2026-12-31T21:59:18Z
-Portugal,Marítimo,Primeira Liga,66,67,67,67,29,1893,308,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Club Brugge KV,Pro League,75,76,74,75,29,231,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Union Saint-Gilloise,Pro League,72,74,69,73,28,2014,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,KRC Genk,Pro League,74,74,70,72,29,673,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,RSC Anderlecht,Pro League,71,71,72,72,33,229,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,KAA Gent,Pro League,64,70,70,71,31,674,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,KV Mechelen,Pro League,65,69,68,70,32,110724,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Sint-Truidense VV,Pro League,67,70,70,70,27,680,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Standard de Liège,Pro League,70,69,68,70,27,232,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Royal Charleroi Sporting Club,Pro League,67,65,69,68,26,670,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Royal Antwerp FC,Pro League,69,67,66,68,31,230,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Oud-Heverlee Leuven,Pro League,67,68,69,68,29,100087,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Waasland-Beveren,Pro League,67,68,67,67,30,110913,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,RAAL La Louvière,Pro League,63,67,66,67,28,132231,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,SV Zulte Waregem,Pro League,68,67,66,67,26,15005,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,KVC Westerlo,Pro League,67,67,65,67,30,681,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Cercle Brugge KSV,Pro League,68,65,63,67,27,1750,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,KV Kortrijk,Pro League,68,67,65,67,28,100081,4,fc27,270012,2026-12-31T21:59:18Z
-Belgium,Lommel SK,Pro League,67,67,66,66,30,37,4,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Hilal,Pro League,78,78,74,77,30,605,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Nassr,Pro League,74,78,73,76,32,112139,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Qadsiah FC,Pro League,77,78,71,75,30,112391,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Ahli SFC,Pro League,79,72,71,74,32,112387,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Ittihad,Pro League,76,74,69,74,33,607,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Diriyah,Pro League,73,69,68,71,29,113224,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Shabab,Pro League,72,72,64,70,36,111674,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,NEOM SC,Pro League,69,70,69,70,27,131798,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Khaleej,Pro League,78,69,67,69,34,112883,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Ettifaq,Pro League,68,71,64,68,34,112096,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Taawoun FC,Pro League,68,71,62,67,36,112393,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Faisaly,Pro League,65,66,67,66,32,112389,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Fateh,Pro League,63,71,64,66,36,112390,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Abha,Pro League,72,68,62,66,31,113058,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Hazem FC,Pro League,66,66,61,65,32,113222,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Kholood,Pro League,63,66,63,65,27,131735,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Fayha,Pro League,72,65,64,65,34,113057,350,fc27,270012,2026-12-31T21:59:18Z
-Saudi Arabia,Al Riyadh,Pro League,62,65,59,63,26,113037,350,fc27,270012,2026-12-31T21:59:18Z
-Italy,Inter Milan,Serie A,83,83,82,82,25,44,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,AS Roma,Serie A,80,80,81,81,26,52,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Juventus FC,Serie A,78,77,79,80,30,45,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,AC Milan,Serie A,79,80,77,80,28,47,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,SSC Napoli,Serie A,79,82,79,80,26,48,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Atalanta BC,Serie A,77,79,77,79,26,39,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Como,Serie A,80,79,77,78,28,1745,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,SS Lazio,Serie A,78,77,75,77,32,46,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Bologna FC,Serie A,76,76,75,76,28,189,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Fiorentina,Serie A,73,75,74,75,24,110374,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Torino FC,Serie A,77,76,73,75,28,54,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Udinese Calcio,Serie A,75,73,74,74,28,55,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Sassuolo,Serie A,75,73,73,74,34,111974,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Parma Calcio,Serie A,67,74,71,73,28,50,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Cagliari,Serie A,70,72,73,73,31,1842,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Monza,Serie A,73,72,67,73,31,111811,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Venezia FC,Serie A,73,74,71,73,35,205,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Genoa,Serie A,73,74,73,73,29,110556,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Frosinone,Serie A,72,73,71,72,29,111657,31,fc27,270012,2026-12-31T21:59:18Z
-Italy,Lecce,Serie A,70,71,71,72,29,347,31,fc27,270012,2026-12-31T21:59:18Z
+Germany,Bayern München,Bundesliga,90,86,84,85,28,21,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,Borussia Dortmund,Bundesliga,81,80,79,81,29,22,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,RB Leipzig,Bundesliga,79,79,80,79,35,112172,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,Bayer 04 Leverkusen,Bundesliga,79,81,76,78,30,32,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,VfB Stuttgart,Bundesliga,82,78,78,78,35,36,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,Eintracht Frankfurt,Bundesliga,76,77,75,77,33,1824,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,TSG 1899 Hoffenheim,Bundesliga,77,79,76,77,32,10029,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,SC Freiburg,Bundesliga,77,75,76,76,30,25,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,Borussia Mönchengladbach,Bundesliga,75,75,75,75,29,23,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,FC Augsburg,Bundesliga,76,75,75,75,32,100409,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,1. FSV Mainz 05,Bundesliga,74,78,74,75,29,169,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,Werder Bremen,Bundesliga,72,75,74,74,29,38,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,1. FC Union Berlin,Bundesliga,73,74,74,74,30,1831,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,Hamburger SV,Bundesliga,72,73,73,73,26,28,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,1. FC Köln,Bundesliga,75,74,72,73,28,31,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,Schalke 04,Bundesliga,73,72,72,72,33,34,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,SC Paderborn 07,Bundesliga,68,69,70,69,30,10030,19,fc27,270001,2026-12-31T23:00:54Z
+Germany,SV Elversberg,Bundesliga,67,70,70,69,28,580,19,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,PSV,Eredivisie,77,78,77,77,30,247,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Ajax,Eredivisie,77,77,75,76,36,245,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Feyenoord,Eredivisie,75,75,75,75,32,246,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,AZ Alkmaar,Eredivisie,74,74,71,73,37,1906,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,NEC Nijmegen,Eredivisie,72,74,70,73,31,1910,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,FC Twente,Eredivisie,72,71,71,72,31,1908,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,FC Utrecht,Eredivisie,68,71,69,70,31,1903,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Go Ahead Eagles,Eredivisie,67,68,69,68,26,100632,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,SC Heerenveen,Eredivisie,68,69,67,68,23,1913,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Sparta Rotterdam,Eredivisie,65,67,68,67,24,100646,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Fortuna Sittard,Eredivisie,65,68,67,67,20,634,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,PEC Zwolle,Eredivisie,67,67,66,67,22,1914,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,FC Groningen,Eredivisie,67,66,67,67,24,1915,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Excelsior,Eredivisie,66,66,66,66,24,1971,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Telstar,Eredivisie,64,64,66,65,21,100638,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,Willem II,Eredivisie,68,64,65,65,23,1907,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,ADO Den Haag,Eredivisie,66,65,63,65,25,650,10,fc27,270001,2026-12-31T23:00:54Z
+Netherlands,SC Cambuur,Eredivisie,62,62,65,63,22,647,10,fc27,270001,2026-12-31T23:00:54Z
+Spain,Real Madrid,La Liga,90,85,83,85,32,243,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,FC Barcelona,La Liga,86,84,83,84,32,241,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Atlético Madrid,La Liga,84,82,82,83,34,240,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Athletic Club,La Liga,78,80,79,79,33,448,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Villarreal CF,La Liga,80,80,77,79,28,483,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Real Betis Balompié,La Liga,80,79,78,78,26,449,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Real Sociedad,La Liga,81,78,76,78,25,457,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,RC Celta,La Liga,80,76,77,77,26,450,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Rayo Vallecano,La Liga,74,78,77,77,27,480,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Valencia CF,La Liga,75,76,75,76,28,461,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,CA Osasuna,La Liga,77,76,76,76,23,479,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,RCD Espanyol,La Liga,74,75,74,75,25,452,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Sevilla FC,La Liga,75,75,75,75,27,481,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Levante UD,La Liga,74,74,75,74,29,1853,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Getafe CF,La Liga,76,73,74,74,25,1860,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Deportivo Alavés,La Liga,75,73,73,74,28,463,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,RC Deportivo A Coruña,La Liga,75,73,72,73,31,242,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Elche CF,La Liga,71,71,75,72,27,468,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Málaga CF,La Liga,73,70,71,71,30,573,53,fc27,270001,2026-12-31T23:00:54Z
+Spain,Racing Santander,La Liga,69,73,70,70,20,456,53,fc27,270001,2026-12-31T23:00:54Z
+Argentina,River Plate,Liga Profesional de Fútbol,75,75,76,76,37,1876,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Boca Juniors,Liga Profesional de Fútbol,76,74,74,75,36,1877,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Estudiantes de La Plata,Liga Profesional de Fútbol,76,73,73,74,30,101083,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Racing Club,Liga Profesional de Fútbol,75,70,72,73,30,101085,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Rosario Central,Liga Profesional de Fútbol,72,74,71,73,31,110580,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Lanús,Liga Profesional de Fútbol,63,71,71,72,29,110395,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Belgrano de Córdoba,Liga Profesional de Fútbol,75,72,72,72,25,111022,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Vélez Sarsfield,Liga Profesional de Fútbol,68,72,73,72,28,101088,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Independiente,Liga Profesional de Fútbol,76,70,71,71,26,110093,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Talleres,Liga Profesional de Fútbol,69,72,68,71,30,112670,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Argentinos Juniors,Liga Profesional de Fútbol,69,72,69,71,30,111019,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Platense,Liga Profesional de Fútbol,72,69,68,70,33,112689,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Defensa y Justicia,Liga Profesional de Fútbol,70,68,70,70,34,111710,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Huracán,Liga Profesional de Fútbol,69,71,67,70,28,111711,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Independiente Rivadavia,Liga Profesional de Fútbol,73,69,70,70,27,111020,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,San Lorenzo de Almagro,Liga Profesional de Fútbol,70,69,65,70,37,1013,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Club Atlético Sarmiento,Liga Profesional de Fútbol,69,68,68,69,34,112713,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,CA Aldosivi,Liga Profesional de Fútbol,70,67,67,69,35,111707,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Atlético Tucumán,Liga Profesional de Fútbol,74,69,69,69,33,111708,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Tigre,Liga Profesional de Fútbol,70,69,67,69,30,111715,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Club Atlético Unión,Liga Profesional de Fútbol,64,70,69,69,28,111716,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Instituto Atlético Central Córdoba,Liga Profesional de Fútbol,70,68,68,69,29,110953,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Barracas Central,Liga Profesional de Fútbol,68,69,68,69,33,113044,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Gimnasia y Esgrima La Plata,Liga Profesional de Fútbol,66,68,69,69,32,101084,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Newell's Old Boys,Liga Profesional de Fútbol,69,61,67,68,33,110396,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Central Cordoba SdE,Liga Profesional de Fútbol,69,67,66,68,29,112965,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Deportivo Riestra,Liga Profesional de Fútbol,67,66,66,67,32,115472,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,CA Banfield,Liga Profesional de Fútbol,66,66,67,67,27,110404,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Gimnasia y Esgrima de Mendoza,Liga Profesional de Fútbol,66,66,62,67,28,113050,353,fc27,270001,2026-12-31T23:00:54Z
+Argentina,Estudiantes de Río Cuarto,Liga Profesional de Fútbol,63,65,66,66,33,115470,353,fc27,270001,2026-12-31T23:00:54Z
+France,Paris Saint-Germain,Ligue 1,87,86,85,85,26,73,16,fc27,270001,2026-12-31T23:00:54Z
+France,Lille OSC,Ligue 1,77,76,77,77,29,65,16,fc27,270001,2026-12-31T23:00:54Z
+France,Olympique Lyonnais,Ligue 1,77,77,77,77,35,66,16,fc27,270001,2026-12-31T23:00:54Z
+France,AS Monaco,Ligue 1,80,78,76,77,30,69,16,fc27,270001,2026-12-31T23:00:54Z
+France,Stade Rennais,Ligue 1,79,77,76,77,30,74,16,fc27,270001,2026-12-31T23:00:54Z
+France,Olympique de Marseille,Ligue 1,80,75,78,77,30,219,16,fc27,270001,2026-12-31T23:00:54Z
+France,RC Lens,Ligue 1,77,75,77,76,28,64,16,fc27,270001,2026-12-31T23:00:54Z
+France,RC Strasbourg Alsace,Ligue 1,78,74,75,75,33,76,16,fc27,270001,2026-12-31T23:00:54Z
+France,Paris FC,Ligue 1,75,75,74,75,29,111817,16,fc27,270001,2026-12-31T23:00:54Z
+France,OGC Nice,Ligue 1,71,75,73,74,30,72,16,fc27,270001,2026-12-31T23:00:54Z
+France,Toulouse FC,Ligue 1,72,72,72,72,28,1809,16,fc27,270001,2026-12-31T23:00:54Z
+France,AJ Auxerre,Ligue 1,73,72,72,72,30,57,16,fc27,270001,2026-12-31T23:00:54Z
+France,Stade Brestois 29,Ligue 1,75,73,72,72,21,378,16,fc27,270001,2026-12-31T23:00:54Z
+France,FC Lorient,Ligue 1,71,71,72,72,25,217,16,fc27,270001,2026-12-31T23:00:54Z
+France,Angers SCO,Ligue 1,72,72,73,72,24,1530,16,fc27,270001,2026-12-31T23:00:54Z
+France,Le Havre AC,Ligue 1,70,70,70,71,26,1738,16,fc27,270001,2026-12-31T23:00:54Z
+France,ESTAC Troyes,Ligue 1,69,68,69,69,26,294,16,fc27,270001,2026-12-31T23:00:54Z
+France,Le Mans FC,Ligue 1,71,67,68,68,24,1739,16,fc27,270001,2026-12-31T23:00:54Z
+USA,Inter Miami,Major League Soccer,77,76,69,73,29,112893,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Los Angeles FC,Major League Soccer,76,69,69,71,24,112996,39,fc27,270001,2026-12-31T23:00:54Z
+USA,New York City FC,Major League Soccer,71,72,69,71,33,112828,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Vancouver Whitecaps FC,Major League Soccer,74,70,70,71,26,101112,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Seattle Sounders FC,Major League Soccer,67,70,71,70,26,111144,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Columbus Crew,Major League Soccer,70,72,69,70,30,687,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Chicago Fire,Major League Soccer,84,71,67,70,28,693,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Houston Dynamo,Major League Soccer,73,70,67,70,26,698,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Charlotte FC,Major League Soccer,72,70,68,70,29,114640,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Real Salt Lake,Major League Soccer,69,72,67,70,35,111065,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Nashville SC,Major League Soccer,74,67,72,70,28,114162,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Minnesota United FC,Major League Soccer,74,68,68,69,29,111138,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Toronto FC,Major League Soccer,74,69,67,69,28,111651,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Portland Timbers,Major League Soccer,68,69,69,69,25,111140,39,fc27,270001,2026-12-31T23:00:54Z
+USA,San Diego FC,Major League Soccer,73,71,65,69,31,131439,39,fc27,270001,2026-12-31T23:00:54Z
+USA,New England Revolution,Major League Soccer,68,71,67,69,27,691,39,fc27,270001,2026-12-31T23:00:54Z
+USA,LA Galaxy,Major League Soccer,73,68,68,69,25,697,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Orlando City SC,Major League Soccer,75,70,68,69,25,112606,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Austin FC,Major League Soccer,69,69,68,69,24,114161,39,fc27,270001,2026-12-31T23:00:54Z
+USA,FC Cincinnati,Major League Soccer,70,71,67,69,27,113149,39,fc27,270001,2026-12-31T23:00:54Z
+USA,San Jose Earthquakes,Major League Soccer,71,69,67,68,30,111928,39,fc27,270001,2026-12-31T23:00:54Z
+USA,St. Louis CITY SC,Major League Soccer,68,69,66,68,27,113018,39,fc27,270001,2026-12-31T23:00:54Z
+USA,DC United,Major League Soccer,70,67,68,68,25,688,39,fc27,270001,2026-12-31T23:00:54Z
+USA,FC Dallas,Major League Soccer,69,68,69,68,35,695,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Atlanta United,Major League Soccer,68,69,69,68,25,112885,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Philadelphia Union,Major League Soccer,66,68,66,67,27,112134,39,fc27,270001,2026-12-31T23:00:54Z
+USA,New York Red Bulls,Major League Soccer,70,69,65,67,30,689,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Colorado Rapids,Major League Soccer,74,68,67,67,29,694,39,fc27,270001,2026-12-31T23:00:54Z
+USA,Sporting Kansas City,Major League Soccer,75,68,65,67,27,696,39,fc27,270001,2026-12-31T23:00:54Z
+USA,CF Montréal,Major League Soccer,68,66,66,66,27,111139,39,fc27,270001,2026-12-31T23:00:54Z
+England,Manchester City,Premier League,86,85,84,85,38,10,13,fc27,270001,2026-12-31T23:00:54Z
+England,Arsenal FC,Premier League,86,84,84,84,27,1,13,fc27,270001,2026-12-31T23:00:54Z
+England,Liverpool FC,Premier League,85,82,82,83,32,9,13,fc27,270001,2026-12-31T23:00:54Z
+England,Chelsea FC,Premier League,81,83,80,81,38,5,13,fc27,270001,2026-12-31T23:00:54Z
+England,Manchester United,Premier League,82,84,80,81,38,11,13,fc27,270001,2026-12-31T23:00:54Z
+England,Tottenham Hotspur,Premier League,79,80,81,81,38,18,13,fc27,270001,2026-12-31T23:00:54Z
+England,Aston Villa,Premier League,80,80,80,80,35,2,13,fc27,270001,2026-12-31T23:00:54Z
+England,Newcastle United,Premier League,78,81,81,80,29,13,13,fc27,270001,2026-12-31T23:00:54Z
+England,Crystal Palace,Premier League,79,79,78,79,30,1799,13,fc27,270001,2026-12-31T23:00:54Z
+England,Everton FC,Premier League,76,78,77,78,23,7,13,fc27,270001,2026-12-31T23:00:54Z
+England,Nottingham Forest,Premier League,78,78,80,78,28,14,13,fc27,270001,2026-12-31T23:00:54Z
+England,Brighton & Hove Albion,Premier League,77,79,78,78,35,1808,13,fc27,270001,2026-12-31T23:00:54Z
+England,Sunderland AFC,Premier League,78,79,78,78,31,106,13,fc27,270001,2026-12-31T23:00:54Z
+England,Brentford,Premier League,79,79,78,78,34,1925,13,fc27,270001,2026-12-31T23:00:54Z
+England,AFC Bournemouth,Premier League,79,78,77,78,30,1943,13,fc27,270001,2026-12-31T23:00:54Z
+England,Leeds United,Premier League,78,78,76,77,26,8,13,fc27,270001,2026-12-31T23:00:54Z
+England,Fulham FC,Premier League,76,77,77,77,25,144,13,fc27,270001,2026-12-31T23:00:54Z
+England,Coventry City,Premier League,73,74,73,74,27,1800,13,fc27,270001,2026-12-31T23:00:54Z
+England,Ipswich Town,Premier League,73,74,74,74,30,94,13,fc27,270001,2026-12-31T23:00:54Z
+England,Hull City,Premier League,75,72,71,72,28,1952,13,fc27,270001,2026-12-31T23:00:54Z
+Portugal,FC Porto,Primeira Liga,76,79,78,79,31,236,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,SL Benfica,Primeira Liga,80,78,77,78,33,234,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Sporting CP,Primeira Liga,79,78,79,78,30,237,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Sporting Clube de Braga,Primeira Liga,74,76,74,75,28,1896,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,FC Arouca,Primeira Liga,69,69,69,70,24,112513,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Famalicão,Primeira Liga,67,70,70,70,27,112809,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,GD Estoril Praia,Primeira Liga,73,70,67,69,25,10020,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Vitória SC,Primeira Liga,66,70,68,69,30,1887,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Casa Pia,Primeira Liga,69,67,67,68,27,114510,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Gil Vicente FC,Primeira Liga,72,69,68,68,28,1888,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,CD Nacional,Primeira Liga,67,68,68,68,27,1891,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Moreirense FC,Primeira Liga,65,66,70,68,24,1900,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Santa Clara,Primeira Liga,69,66,68,68,30,1438,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Estrela da Amadora,Primeira Liga,68,65,69,68,27,718,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Rio Ave FC,Primeira Liga,69,67,68,68,25,744,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Marítimo,Primeira Liga,66,67,67,67,27,1893,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Alverca,Primeira Liga,68,65,68,67,31,717,308,fc27,270001,2026-12-31T23:00:54Z
+Portugal,Academico Viseu,Primeira Liga,64,67,62,65,25,112587,308,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Union Saint-Gilloise,Pro League,73,74,75,74,32,2014,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Club Brugge KV,Pro League,73,73,74,74,31,231,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,KRC Genk,Pro League,72,73,76,73,27,673,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,RSC Anderlecht,Pro League,73,70,71,72,34,229,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,KAA Gent,Pro League,72,70,74,71,31,674,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Standard de Liège,Pro League,70,70,69,70,30,232,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,KV Mechelen,Pro League,67,69,68,69,29,110724,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Royal Charleroi Sporting Club,Pro League,67,66,69,68,24,670,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Sint-Truidense VV,Pro League,64,68,68,68,22,680,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Oud-Heverlee Leuven,Pro League,68,68,69,68,28,100087,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,RAAL La Louvière,Pro League,66,66,69,67,29,132231,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Cercle Brugge KSV,Pro League,68,66,67,67,26,1750,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,KV Kortrijk,Pro League,69,67,65,67,26,100081,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Lommel SK,Pro League,66,68,64,66,27,37,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Waasland-Beveren,Pro League,66,67,67,66,24,110913,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,SV Zulte Waregem,Pro League,65,66,67,66,24,15005,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,Royal Antwerp FC,Pro League,66,65,68,66,28,230,4,fc27,270001,2026-12-31T23:00:54Z
+Belgium,KVC Westerlo,Pro League,66,67,62,65,23,681,4,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Hilal,Pro League,77,79,75,78,32,605,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Qadsiah FC,Pro League,77,77,75,76,36,112391,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Ahli SFC,Pro League,80,72,74,75,34,112387,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Nassr,Pro League,73,78,75,75,33,112139,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Ittihad,Pro League,73,74,71,73,38,607,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,NEOM SC,Pro League,74,67,67,69,26,131798,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Khaleej,Pro League,78,71,66,69,32,112883,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Faisaly,Pro League,67,66,66,67,34,112389,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Shabab,Pro League,72,71,63,67,32,111674,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Ettifaq,Pro League,62,71,65,67,30,112096,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Diriyah,Pro League,67,65,63,66,27,113224,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Riyadh,Pro League,70,64,60,64,36,113037,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Kholood,Pro League,65,67,63,64,25,131735,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Taawoun FC,Pro League,66,61,62,63,28,112393,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Hazem FC,Pro League,73,63,60,63,30,113222,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Fayha,Pro League,67,64,62,63,24,113057,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Al Fateh,Pro League,57,66,60,61,29,112390,350,fc27,270001,2026-12-31T23:00:54Z
+Saudi Arabia,Abha,Pro League,53,57,60,60,20,113058,350,fc27,270001,2026-12-31T23:00:54Z
+Italy,Inter Milan,Serie A,86,82,82,82,26,44,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,AC Milan,Serie A,81,80,79,81,33,47,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,SSC Napoli,Serie A,80,82,81,81,34,48,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Juventus FC,Serie A,80,80,80,80,31,45,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,AS Roma,Serie A,80,79,81,80,29,52,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Atalanta BC,Serie A,76,79,77,79,32,39,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Como,Serie A,78,78,75,78,38,1745,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,SS Lazio,Serie A,77,78,76,77,29,46,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Fiorentina,Serie A,78,76,75,76,29,110374,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Bologna FC,Serie A,77,76,74,76,27,189,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Torino FC,Serie A,77,73,75,75,30,54,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Udinese Calcio,Serie A,76,73,73,74,30,55,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Sassuolo,Serie A,76,75,72,74,37,111974,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Parma Calcio,Serie A,72,74,72,73,27,50,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Venezia FC,Serie A,74,73,70,73,38,205,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Genoa,Serie A,74,72,73,73,31,110556,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Cagliari,Serie A,72,71,73,72,27,1842,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Lecce,Serie A,71,70,71,71,27,347,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Monza,Serie A,71,72,69,71,27,111811,31,fc27,270001,2026-12-31T23:00:54Z
+Italy,Frosinone,Serie A,70,70,70,70,29,111657,31,fc27,270001,2026-12-31T23:00:54Z

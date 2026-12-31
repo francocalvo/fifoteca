@@ -6,11 +6,10 @@
 # (F2): Belgium keeps the spin slot, Saudi Arabia is ingested for manual
 # matches only. 13 leagues ingested -> 12 spin-eligible.
 #
-# League ids resolved from sofifa's FC 27 catalog (roster 270012,
-# Dec 16 2026) via the live-browser manual-fetch fallback: sofifa's own
-# in-game league membership is the ground truth (e.g. Greece contains exactly
-# the four clubs FC 26 called "Various"). FC 27 sponsor names differ from
-# the pool names — identity is `sofifa_league_id`, not the display name.
+# League ids resolved from sofifa's FC 27 catalog via the live-browser
+# manual-fetch fallback. Ratings are pinned to the LAUNCH roster `r=270001`
+# (Aug 20 2026): the console this app complements runs the launch squads, so
+# the app must match it, not sofifa's newest roster.
 #
 # `International` and `Various` are not sofifa club leagues. They are
 # `source: manual` (no sofifa id required) and their teams are authored in
