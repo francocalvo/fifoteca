@@ -6,79 +6,74 @@
 # (F2): Belgium keeps the spin slot, Saudi Arabia is ingested for manual
 # matches only. 13 leagues ingested -> 12 spin-eligible.
 #
-# STATUS: BLOCKED ON `sofifa_league_id` (T5.3).
-# sofifa.com answers every request with a Cloudflare challenge ("Just a
-# moment..." / "Attention Required!") from an automated browser, so
-# `sofifa_scrape.py --discover` could not be run and the ids are unknown.
-# Ids must NOT be guessed: run
+# League ids resolved from sofifa's FC 27 catalog (roster 270012,
+# Dec 16 2026) via the live-browser manual-fetch fallback: sofifa's own
+# in-game league membership is the ground truth (e.g. Greece contains exactly
+# the four clubs FC 26 called "Various"). FC 27 sponsor names differ from
+# the pool names — identity is `sofifa_league_id`, not the display name.
 #
-#     uv run scripts/sofifa_scrape.py --discover
-#
-# in a browser you can clear the challenge with, then fill each entry's
-# `sofifa_league_id` from the resulting `~/.cache/sofifa/catalog_<version>.json`.
-# Until then `load_pool()` refuses to run (it reports the entries missing ids)
-# and no CSV can be produced.
-#
-# `International` / `Various` are not real club leagues on sofifa; whether they
-# exist there is decided from the catalog. If they do not, set
-# `source: manual` (which requires no id) and author their teams by hand in
-# `backend/data/fc27_manual_teams.csv`.
+# `International` and `Various` are not sofifa club leagues. They are
+# `source: manual` (no sofifa id required) and their teams are authored in
+# `backend/data/fc27_manual_teams.csv`: real ratings scraped from
+# `/teams?type=national` (International) and from each club's in-game
+# national league (Various), plus EA's fictional squads carried over from
+# FC 26 (not on sofifa).
 
 edition: fc27
 leagues:
-  - sofifa_league_id: null
+  - sofifa_league_id: 19
     name: Bundesliga
     country: Germany
     spin_eligible: true
-  - sofifa_league_id: null
+  - sofifa_league_id: 10
     name: Eredivisie
     country: Netherlands
     spin_eligible: true
-  - sofifa_league_id: null
-    name: International
+  - name: International
     country: National Team
+    source: manual
     spin_eligible: true
-    note: T5.3 — likely source manual (national teams, not a sofifa club league)
-  - sofifa_league_id: null
+    note: national teams, authored in fc27_manual_teams.csv
+  - sofifa_league_id: 53
     name: La Liga
     country: Spain
     spin_eligible: true
-  - sofifa_league_id: null
+  - sofifa_league_id: 353
     name: Liga Profesional de Fútbol
     country: Argentina
     spin_eligible: true
-  - sofifa_league_id: null
+  - sofifa_league_id: 16
     name: Ligue 1
     country: France
     spin_eligible: true
-  - sofifa_league_id: null
+  - sofifa_league_id: 39
     name: Major League Soccer
     country: USA
     spin_eligible: true
-  - sofifa_league_id: null
+  - sofifa_league_id: 13
     name: Premier League
     country: England
     spin_eligible: true
-  - sofifa_league_id: null
+  - sofifa_league_id: 308
     name: Primeira Liga
     country: Portugal
     spin_eligible: true
-  - sofifa_league_id: null
+  - sofifa_league_id: 4
     name: Pro League
     country: Belgium
     spin_eligible: true
-    note: F2 — Belgian Pro League keeps the FC 27 spin slot
-  - sofifa_league_id: null
+    note: F2 — Belgian Pro League (sofifa "Jupiler Pro League") keeps the FC 27 spin slot
+  - sofifa_league_id: 350
     name: Pro League
     country: Saudi Arabia
     spin_eligible: false
-    note: F2 — ingested for manual matches only, not spin-eligible
-  - sofifa_league_id: null
+    note: F2 — sofifa "Roshn Saudi League"; ingested for manual matches only, not spin-eligible
+  - sofifa_league_id: 31
     name: Serie A
     country: Italy
     spin_eligible: true
-  - sofifa_league_id: null
-    name: Various
+  - name: Various
     country: Other Teams
+    source: manual
     spin_eligible: true
-    note: T5.3 — catch-all; likely source manual
+    note: catch-all; clubs scraped from their in-game national leagues, authored in fc27_manual_teams.csv

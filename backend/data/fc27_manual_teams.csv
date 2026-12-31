@@ -1,0 +1,50 @@
+Country,Team,League,Attack,Midfield,Defence,EA_Overall,Players,SofifaTeamId,SofifaLeagueId,Edition,VersionId,ScrapedAt
+National Team,France,International,89,83,82,85,26,1335,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Spain,International,86,86,84,86,26,1362,,fc27,270012,2026-12-31T22:02:09Z
+National Team,England,International,86,85,83,85,26,1318,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Portugal,International,81,85,84,84,26,1354,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Germany,International,79,84,82,83,26,1337,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Italy,International,78,81,82,82,26,1343,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Netherlands,International,81,83,83,82,26,105035,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Argentina,International,86,82,79,82,26,1369,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Morocco,International,80,79,79,79,26,111111,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Croatia,International,79,79,79,80,26,1328,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Denmark,International,78,78,76,78,26,1331,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Norway,International,82,80,76,79,26,1352,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Sweden,International,85,77,76,78,26,1363,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Ukraine,International,70,75,74,77,26,1366,,fc27,270012,2026-12-31T22:02:09Z
+National Team,United States,International,74,79,76,77,26,1387,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Czechia,International,75,75,74,76,26,1330,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Poland,International,77,75,75,76,26,1353,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Scotland,International,76,78,74,76,26,1359,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Mexico,International,78,75,75,77,26,1386,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Ghana,International,75,73,75,75,26,111462,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Republic of Ireland,International,78,71,75,74,26,1355,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Wales,International,72,77,75,75,26,1367,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Hungary,International,77,74,74,74,26,1886,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Romania,International,73,72,73,73,26,1356,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Finland,International,70,72,68,71,26,1334,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Iceland,International,72,72,67,71,26,1341,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Northern Ireland,International,67,72,71,72,26,110081,,fc27,270012,2026-12-31T22:02:09Z
+National Team,Qatar,International,72,67,67,69,26,111527,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,AEK Athens,Various,76,74,75,75,29,278,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Al Ain FC,Various,74,72,70,71,29,111701,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,APOEL FC,Various,66,69,70,70,28,100135,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Dinamo Zagreb,Various,74,70,72,72,30,211,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Dinamo Kiev,Various,69,72,72,72,35,101047,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Forencvárosi TC,Various,72,71,68,71,31,1874,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Hajduk Split,Various,72,69,67,69,29,263,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,HJK Helsinki,Various,67,65,65,65,29,100325,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Olympiacos FC,Various,74,78,74,77,30,280,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Panathinaikos,Various,74,74,76,75,32,1884,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,PAOK FC,Various,75,74,73,74,30,393,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Qarabag FK,Various,69,70,69,69,25,113888,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Shakhtar Donetsk,Various,71,72,74,72,33,101059,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Slavia Praga,Various,74,71,72,74,31,266,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Sparta Praga,Various,71,70,70,71,30,267,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Universidad Católica,Various,72,68,68,69,28,110975,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Viktoria Pilsen,Various,72,75,73,73,29,110468,,fc27,270012,2026-12-31T22:02:09Z
+Other Teams,Soccer Aid,Various,88,89,89,,,,,fc27,,
+Other Teams,Zlatan FC,Various,91,91,91,,,,,fc27,,
+Other Teams,Clasicos XI,Various,92,92,91,,,,,fc27,,
+Other Teams,MLS All Stars,Various,76,76,71,,,,,fc27,,
